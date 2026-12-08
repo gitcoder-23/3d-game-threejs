@@ -84,6 +84,17 @@ export function createGameManager(container: HTMLElement): GameManager {
   let bossGunTimer = 1.2;
   let bossFireTimer = 2.8;
 
+  let victoryAvatarIndex = 0;
+  const VICTORY_AVATARS = [
+    '/assets/victory-lady.jpg',
+    '/assets/victory-lady-1.jpg',
+    '/assets/victory-lady-2.jpg',
+    '/assets/victory-lady-3.jpg',
+    '/assets/victory-lady-4.jpg',
+    '/assets/victory-lady-5.jpg',
+    '/assets/victory-lady-6.jpg',
+  ];
+
   const getPlayerBombMaxCooldown = (): number => Math.max(1.6, 3.6 - (upgrades.bombLevel - 1) * 0.4);
 
   const getUpgradeCost = (key: UpgradeKey): number => {
@@ -359,6 +370,11 @@ export function createGameManager(container: HTMLElement): GameManager {
 
     hostessEl.classList.toggle('hidden', !passed);
     if (passed) {
+      const avatarImg = document.getElementById('hostess-avatar-img') as HTMLImageElement | null;
+      if (avatarImg) {
+        avatarImg.src = VICTORY_AVATARS[victoryAvatarIndex % VICTORY_AVATARS.length];
+        victoryAvatarIndex += 1;
+      }
       document.getElementById('hostess-quote')!.textContent = '"Nice! You are wonderful!"';
       audio.speakCheer('Nice! You are wonderful!');
     }

@@ -220,19 +220,40 @@ export function createAudioManager(): AudioManager {
     osc.stop(now + 0.46);
   };
 
+  let cachedFemaleVoice: SpeechSynthesisVoice | null = null;
+
+  const pickFemaleVoice = (): SpeechSynthesisVoice | null => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices();
+    if (voices.length === 0) return null;
+
+    const femaleRegex = /samantha|victoria|karen|tessa|moira|fiona|veena|zira|hazel|susan|aria|jenny|female|woman|girl|google uk english female/i;
+    const enFemale = voices.find((v) => v.lang.startsWith('en') && femaleRegex.test(v.name));
+    if (enFemale) return enFemale;
+
+    const anyFemale = voices.find((v) => femaleRegex.test(v.name));
+    if (anyFemale) return anyFemale;
+
+    return voices.find((v) => v.lang.startsWith('en')) ?? voices[0];
+  };
+
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    cachedFemaleVoice = pickFemaleVoice();
+    window.speechSynthesis.addEventListener('voiceschanged', () => {
+      cachedFemaleVoice = pickFemaleVoice();
+    });
+  }
+
   const speakCheer = (text: string): void => {
     if (muted || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.rate = 1.02;
-      utter.pitch = 1.18;
-      utter.volume = 0.85;
-      const voices = window.speechSynthesis.getVoices();
-      const preferred = voices.find(
-        (v) => v.lang.startsWith('en') && /female|samantha|victoria|karen|google/i.test(v.name)
-      );
-      if (preferred) utter.voice = preferred;
+      utter.rate = 0.98;
+      utter.pitch = 1.32;
+      utter.volume = 0.9;
+      const voice = cachedFemaleVoice ?? pickFemaleVoice();
+      if (voice) utter.voice = voice;
       window.speechSynthesis.speak(utter);
     } catch {
       // Ignore speech synthesis errors on unsupported browsers
