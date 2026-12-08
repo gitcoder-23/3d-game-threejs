@@ -1,0 +1,6 @@
+// Android & IOS Build CLI
+npx expo prebuild --platform android
+
+npx expo prebuild --platform IOS
+
+then generate build
