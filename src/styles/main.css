@@ -491,16 +491,30 @@ kbd {
 }
 
 .developer-credit {
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   color: var(--text-muted);
   margin-bottom: 10px;
 }
 
 .developer-credit span {
-  color: #facc15;
+  font-family: 'Apple Chancery', 'Segoe Script', 'Brush Script MT', Georgia, serif;
+  font-style: italic;
+  font-size: 1.28rem;
   font-weight: 800;
+  letter-spacing: 0.03em;
+  background: linear-gradient(90deg, #facc15, #f97316, #38bdf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.35));
+}
+
+.boss-hint-tag {
+  color: #fb7185;
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 .game-subtitle {
