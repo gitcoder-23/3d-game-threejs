@@ -11,6 +11,7 @@ import { createCarPhysics, type CarPhysics } from './CarPhysics';
 import { createAIRacer, type AIRacer } from './AIRacer';
 import { createVFXManager } from './VFXManager';
 import { createWeaponManager } from './WeaponManager';
+import { createWeatherManager } from './WeatherManager';
 import { createCameraController } from './CameraController';
 import { createHUD, formatTime } from '../ui/HUD';
 
@@ -49,6 +50,7 @@ export function createGameManager(container: HTMLElement): GameManager {
   const track = createTrack(engine.scene);
   const vfx = createVFXManager(engine.scene);
   const weapons = createWeaponManager(engine.scene, vfx, audio);
+  const weather = createWeatherManager(engine.scene);
   const cameraCtrl = createCameraController(engine.camera);
   const hud = createHUD(track);
 
@@ -254,6 +256,7 @@ export function createGameManager(container: HTMLElement): GameManager {
 
     weapons.clear();
     engine.applyBiomeTheme(biome);
+    weather.setBiome(biome);
     track.buildStage(stage, biome);
     hud.recomputeMinimap();
     hud.setStageBanner(stage, biome.name);
@@ -596,6 +599,8 @@ export function createGameManager(container: HTMLElement): GameManager {
 
   const render = (dt: number): void => {
     vfx.update(dt);
+    track.updateEnvironment(dt);
+    weather.update(dt, playerPhysics.position, state === 'RACING');
     cameraCtrl.update(dt, playerPhysics);
     engine.updateShadowTarget(playerPhysics.position);
 
@@ -617,6 +622,7 @@ export function createGameManager(container: HTMLElement): GameManager {
         bossHp,
         bossMaxHp,
         bombCooldownRatio: Math.max(0, playerBombCooldown / getPlayerBombMaxCooldown()),
+        weather: weather.currentWeather,
       });
     }
   };

@@ -1,6 +1,7 @@
 import type { StageConfig } from '../types/game';
 import type { Track } from '../game/TrackBuilder';
 import type { CarPhysics } from '../game/CarPhysics';
+import { WEATHER_LABELS, type WeatherKind } from '../game/WeatherManager';
 
 export interface HUDUpdatePayload {
   positionRank: number;
@@ -18,6 +19,7 @@ export interface HUDUpdatePayload {
   bossHp: number;
   bossMaxHp: number;
   bombCooldownRatio: number;
+  weather: WeatherKind;
 }
 
 export interface HUD {
@@ -61,6 +63,7 @@ export function createHUD(track: Track): HUD {
   const countdownOverlayEl = document.getElementById('countdown-overlay')!;
   const countdownTextEl = document.getElementById('countdown-text')!;
   const stageBannerEl = document.getElementById('hud-stage-banner')!;
+  const weatherPillEl = document.getElementById('hud-weather-pill')!;
   const bossCombatHudEl = document.getElementById('boss-combat-hud')!;
   const bossNameLabelEl = document.getElementById('boss-name-label')!;
   const playerHpFillEl = document.getElementById('player-hp-fill')!;
@@ -184,7 +187,9 @@ export function createHUD(track: Track): HUD {
     bossHp,
     bossMaxHp,
     bombCooldownRatio,
+    weather,
   }: HUDUpdatePayload): void => {
+    weatherPillEl.textContent = WEATHER_LABELS[weather];
     const suffixes = ['ST', 'ND', 'RD', 'TH'];
     posEl.textContent = String(positionRank);
     posSuffixEl.textContent = suffixes[positionRank - 1] || 'TH';

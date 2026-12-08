@@ -9,6 +9,7 @@ export interface Track {
   readonly samples: TrackSample[];
   buildStage: (stage: StageConfig, biome: BiomeTheme) => void;
   setStartLights: (state: 'off' | 'red' | 'green') => void;
+  updateEnvironment: (dt: number) => void;
   getClosestSample: (
     pos: THREE.Vector3,
     hintIndex?: number
@@ -111,6 +112,25 @@ export function createTrack(scene: THREE.Scene): Track {
   scene.add(stageGroup);
 
   const asphaltTex = createAsphaltTexture();
+
+  // Animated River Water Texture
+  const waterCanvas = document.createElement('canvas');
+  waterCanvas.width = 256;
+  waterCanvas.height = 256;
+  const wCtx = waterCanvas.getContext('2d')!;
+  wCtx.fillStyle = '#0284c7';
+  wCtx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 65; i++) {
+    wCtx.fillStyle = i % 2 === 0 ? 'rgba(186, 230, 253, 0.35)' : 'rgba(14, 165, 233, 0.45)';
+    wCtx.fillRect(Math.random() * 230, Math.random() * 256, 10 + Math.random() * 24, 3);
+  }
+  const waterTex = new THREE.CanvasTexture(waterCanvas);
+  waterTex.wrapS = THREE.RepeatWrapping;
+  waterTex.wrapT = THREE.RepeatWrapping;
+  waterTex.repeat.set(2, 22);
+
+  let cloudMesh: THREE.InstancedMesh | null = null;
+  let cloudOffset = 0;
 
   const getClosestSample = (
     pos: THREE.Vector3,
@@ -387,8 +407,93 @@ export function createTrack(scene: THREE.Scene): Track {
     }
     stageGroup.add(gantryGroup);
 
-    // 5. Biome-Specific Scenery
+    // 5. Biome-Specific Scenery + Living River Stream + Sky Clouds
     buildBiomeScenery(biome);
+    buildRiverStream(biome);
+    buildSkyClouds();
+  };
+
+  const buildRiverStream = (biome: BiomeTheme): void => {
+    const riverPoints = [
+      new THREE.Vector3(-320, -0.04, -120),
+      new THREE.Vector3(-120, -0.04, -60),
+      new THREE.Vector3(60, -0.04, -30),
+      new THREE.Vector3(240, -0.04, 25),
+      new THREE.Vector3(380, -0.04, 110),
+    ];
+    const riverCurve = new THREE.CatmullRomCurve3(riverPoints);
+    const segs = 100;
+    const riverWidth = 18;
+    const rPos: number[] = [];
+    const rUvs: number[] = [];
+    const rIdx: number[] = [];
+    const up = new THREE.Vector3(0, 1, 0);
+
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const p = riverCurve.getPointAt(t);
+      const tan = riverCurve.getTangentAt(t).normalize();
+      const right = new THREE.Vector3().crossVectors(tan, up).normalize();
+      const leftPt = p.clone().addScaledVector(right, -riverWidth * 0.5);
+      const rightPt = p.clone().addScaledVector(right, riverWidth * 0.5);
+      rPos.push(leftPt.x, leftPt.y, leftPt.z, rightPt.x, rightPt.y, rightPt.z);
+      rUvs.push(0, t, 1, t);
+    }
+    for (let i = 0; i < segs; i++) {
+      const a = i * 2;
+      rIdx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    }
+
+    const rGeo = new THREE.BufferGeometry();
+    rGeo.setAttribute('position', new THREE.Float32BufferAttribute(rPos, 3));
+    rGeo.setAttribute('uv', new THREE.Float32BufferAttribute(rUvs, 2));
+    rGeo.setIndex(rIdx);
+    rGeo.computeVertexNormals();
+
+    const riverColor = biome.id === 'volcano' ? 0xf97316 : biome.id === 'glacier' ? 0x7dd3fc : 0x0ea5e9;
+    const riverMesh = new THREE.Mesh(
+      rGeo,
+      new THREE.MeshStandardMaterial({
+        map: waterTex,
+        color: riverColor,
+        emissive: biome.id === 'volcano' ? 0xea580c : 0x0369a1,
+        emissiveIntensity: biome.id === 'volcano' ? 1.2 : 0.25,
+        roughness: 0.15,
+        metalness: 0.65,
+      })
+    );
+    stageGroup.add(riverMesh);
+  };
+
+  const buildSkyClouds = (): void => {
+    const cloudCount = 34;
+    const cGeo = new THREE.SphereGeometry(12, 8, 6);
+    const cMat = new THREE.MeshBasicMaterial({
+      color: 0xf8fafc,
+      transparent: true,
+      opacity: 0.42,
+    });
+    cloudMesh = new THREE.InstancedMesh(cGeo, cMat, cloudCount);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < cloudCount; i++) {
+      const a = (i / cloudCount) * Math.PI * 2;
+      const r = 140 + (i % 4) * 55;
+      dummy.position.set(Math.cos(a) * r + 40, 56 + (i % 3) * 14, Math.sin(a) * r);
+      dummy.scale.set(1.8 + (i % 3) * 0.6, 0.55, 1.1);
+      dummy.rotation.y = a;
+      dummy.updateMatrix();
+      cloudMesh.setMatrixAt(i, dummy.matrix);
+    }
+    stageGroup.add(cloudMesh);
+  };
+
+  const updateEnvironment = (dt: number): void => {
+    // Scroll river stream texture for continuous flowing water effect
+    waterTex.offset.y -= dt * 0.35;
+    if (cloudMesh) {
+      cloudOffset += dt * 0.012;
+      cloudMesh.rotation.y = cloudOffset;
+    }
   };
 
   const buildBiomeScenery = (biome: BiomeTheme): void => {
@@ -580,6 +685,7 @@ export function createTrack(scene: THREE.Scene): Track {
     },
     buildStage,
     setStartLights,
+    updateEnvironment,
     getClosestSample,
   };
 }
