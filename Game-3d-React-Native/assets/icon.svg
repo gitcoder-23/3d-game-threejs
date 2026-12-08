@@ -42,8 +42,8 @@
     </filter>
   </defs>
 
-  <!-- App Icon Frame -->
-  <rect width="512" height="512" rx="108" fill="url(#skyGlow)" />
+  <!-- App Icon Frame (Full-bleed square, no white corners) -->
+  <rect width="512" height="512" rx="0" fill="url(#skyGlow)" />
 
   <!-- Wet Night Asphalt Horizon -->
   <path d="M0 300 L512 300 L512 512 L0 512 Z" fill="url(#asphalt)" />
