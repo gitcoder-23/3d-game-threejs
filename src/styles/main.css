@@ -804,18 +804,19 @@ kbd {
 
 .hostess-avatar-wrap {
   position: relative;
-  width: 72px;
-  height: 72px;
+  width: 88px;
+  height: 88px;
   flex-shrink: 0;
 }
 
 .hostess-avatar {
-  width: 72px;
-  height: 72px;
+  width: 88px;
+  height: 88px;
   object-fit: cover;
+  object-position: center top;
   border-radius: 50%;
-  border: 2.5px solid #38bdf8;
-  box-shadow: 0 0 20px rgba(56, 189, 248, 0.55);
+  border: 3px solid #f43f5e;
+  box-shadow: 0 0 24px rgba(244, 63, 94, 0.65), 0 0 12px rgba(56, 189, 248, 0.45);
 }
 
 .hostess-sparkle {
