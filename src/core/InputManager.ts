@@ -1,6 +1,6 @@
 import type { EventBus } from './EventBus';
 
-export type TouchAction = 'forward' | 'backward' | 'left' | 'right' | 'drift' | 'nitro';
+export type TouchAction = 'forward' | 'backward' | 'left' | 'right' | 'drift' | 'nitro' | 'super';
 
 export interface InputManager {
   readonly throttle: number;
@@ -25,6 +25,7 @@ export function createInputManager(eventBus: EventBus): InputManager {
     right: false,
     drift: false,
     nitro: false,
+    super: false,
   };
 
   let throttle = 0;
@@ -80,7 +81,7 @@ export function createInputManager(eventBus: EventBus): InputManager {
   };
 
   const update = (dt: number): void => {
-    const up = keys.has('KeyW') || keys.has('ArrowUp') || touchState.forward;
+    const up = keys.has('KeyW') || keys.has('ArrowUp') || touchState.forward || touchState.super;
     const down = keys.has('KeyS') || keys.has('ArrowDown') || touchState.backward;
     const left = keys.has('KeyA') || keys.has('ArrowLeft') || touchState.left;
     const right = keys.has('KeyD') || keys.has('ArrowRight') || touchState.right;
@@ -103,7 +104,8 @@ export function createInputManager(eventBus: EventBus): InputManager {
       keys.has('ShiftLeft') ||
       keys.has('ShiftRight') ||
       keys.has('KeyN') ||
-      touchState.nitro;
+      touchState.nitro ||
+      touchState.super;
   };
 
   const dispose = (): void => {

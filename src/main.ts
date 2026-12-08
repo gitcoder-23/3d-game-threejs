@@ -81,12 +81,14 @@ document.getElementById('btn-camera')!.addEventListener('click', () => game.even
 document.getElementById('btn-mute')!.addEventListener('click', () => game.eventBus.emit('input:mute'));
 document.getElementById('btn-pause')!.addEventListener('click', () => game.eventBus.emit('input:pause'));
 
-// Mobile Touch Controls
+// Mobile Touch Controls (Left: Action Icons, Right: Circular D-Pad)
+game.input.bindTouchButton(document.getElementById('touch-up-btn'), 'forward');
+game.input.bindTouchButton(document.getElementById('touch-down-btn'), 'backward');
 game.input.bindTouchButton(document.getElementById('touch-left-btn'), 'left');
 game.input.bindTouchButton(document.getElementById('touch-right-btn'), 'right');
 game.input.bindTouchButton(document.getElementById('touch-gas-btn'), 'forward');
-game.input.bindTouchButton(document.getElementById('touch-brake-btn'), 'backward');
 game.input.bindTouchButton(document.getElementById('touch-drift-btn'), 'drift');
 game.input.bindTouchButton(document.getElementById('touch-nitro-btn'), 'nitro');
+game.input.bindTouchButton(document.getElementById('touch-super-btn'), 'super');
 
 refreshStageUI(1);

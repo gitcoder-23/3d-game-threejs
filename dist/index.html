@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>APEX VELOCITY — 14-Stage 3D Grand Prix</title>
-    <script type="module" crossorigin src="/assets/index-DfCWiJYR.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-3fMhHV8n.css">
+    <script type="module" crossorigin src="/assets/index-CzpAKrYd.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BHdWgiMO.css">
   </head>
   <body>
     <div id="app">
@@ -53,6 +53,28 @@
             <div class="hud-panel minimap-panel">
               <canvas id="minimap-canvas" width="128" height="128"></canvas>
             </div>
+            <div class="hud-panel speed-cluster">
+              <div class="tachometer">
+                <svg viewBox="0 0 120 75" class="tach-svg">
+                  <path d="M 15 65 A 48 48 0 0 1 105 65" class="tach-bg" />
+                  <path id="tach-arc" d="M 15 65 A 48 48 0 0 1 105 65" class="tach-fill" />
+                </svg>
+                <div class="speed-readout">
+                  <span id="hud-speed" class="speed-num mono">0</span>
+                  <span class="speed-unit">KM/H</span>
+                </div>
+                <div id="hud-gear" class="gear-badge">N</div>
+              </div>
+              <div class="nitro-container">
+                <div class="nitro-header">
+                  <span>NITRO</span>
+                  <span id="hud-nitro-pct" class="mono">100%</span>
+                </div>
+                <div class="nitro-track">
+                  <div id="hud-nitro-bar" class="nitro-fill"></div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -76,42 +98,36 @@
             <span><kbd>C</kbd> Cam</span>
             <span><kbd>R</kbd> Reset</span>
           </div>
-
-          <div class="hud-panel speed-cluster">
-            <div class="tachometer">
-              <svg viewBox="0 0 120 75" class="tach-svg">
-                <path d="M 15 65 A 48 48 0 0 1 105 65" class="tach-bg" />
-                <path id="tach-arc" d="M 15 65 A 48 48 0 0 1 105 65" class="tach-fill" />
-              </svg>
-              <div class="speed-readout">
-                <span id="hud-speed" class="speed-num mono">0</span>
-                <span class="speed-unit">KM/H</span>
-              </div>
-              <div id="hud-gear" class="gear-badge">N</div>
-            </div>
-            <div class="nitro-container">
-              <div class="nitro-header">
-                <span>NITRO</span>
-                <span id="hud-nitro-pct" class="mono">100%</span>
-              </div>
-              <div class="nitro-track">
-                <div id="hud-nitro-bar" class="nitro-fill"></div>
-              </div>
-            </div>
-          </div>
         </div>
 
         <!-- Mobile / Touch Controls -->
         <div id="touch-controls" class="touch-controls">
           <div class="touch-left">
-            <button id="touch-left-btn" class="touch-btn" aria-label="Steer Left">◀</button>
-            <button id="touch-right-btn" class="touch-btn" aria-label="Steer Right">▶</button>
+            <button id="touch-gas-btn" class="touch-btn touch-action-btn accent-green" aria-label="Gas">
+              <svg viewBox="0 0 24 24" class="touch-icon"><path d="M12 3v10m0-10l-4 4m4-4l4 4M5 17h14v3H5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>GAS</span>
+            </button>
+            <button id="touch-nitro-btn" class="touch-btn touch-action-btn accent-cyan" aria-label="Nitro">
+              <svg viewBox="0 0 24 24" class="touch-icon"><path d="M12 2c2.5 3.2 4 6.2 4 9a4 4 0 1 1-8 0c0-2.8 1.5-5.8 4-9zm0 11a1.5 1.5 0 0 0 0 3 1.5 1.5 0 0 0 0-3z" fill="currentColor"/></svg>
+              <span>NITRO</span>
+            </button>
+            <button id="touch-drift-btn" class="touch-btn touch-action-btn accent-amber" aria-label="Drift">
+              <svg viewBox="0 0 24 24" class="touch-icon"><path d="M4 17c4-8 10-8 14-1m-3-3l4 3-3 3M4 20c3-4 6-5 9-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>DRIFT</span>
+            </button>
+            <button id="touch-super-btn" class="touch-btn touch-action-btn accent-purple" aria-label="Super Fast">
+              <svg viewBox="0 0 24 24" class="touch-icon"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" fill="currentColor"/></svg>
+              <span>FAST</span>
+            </button>
           </div>
           <div class="touch-right">
-            <button id="touch-drift-btn" class="touch-btn accent-amber">DRIFT</button>
-            <button id="touch-nitro-btn" class="touch-btn accent-cyan">NITRO</button>
-            <button id="touch-brake-btn" class="touch-btn accent-red">BRK</button>
-            <button id="touch-gas-btn" class="touch-btn accent-green">GAS</button>
+            <div class="dpad-circle">
+              <button id="touch-up-btn" class="dpad-btn dpad-up" aria-label="Move Up / Forward">▲</button>
+              <button id="touch-left-btn" class="dpad-btn dpad-left" aria-label="Steer Left">◀</button>
+              <button id="touch-right-btn" class="dpad-btn dpad-right" aria-label="Steer Right">▶</button>
+              <button id="touch-down-btn" class="dpad-btn dpad-down" aria-label="Move Down / Brake">▼</button>
+              <div class="dpad-center"></div>
+            </div>
           </div>
         </div>
       </div>
