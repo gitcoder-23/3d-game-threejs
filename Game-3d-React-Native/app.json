@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "APEX VELOCITY 3D",
+    "name": "APEX VELOCITY",
     "slug": "apex-velocity-3d",
     "version": "1.0.0",
     "orientation": "landscape",
@@ -16,7 +16,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#070d1f"
-      }
+      },
+      "package": "com.gitcoder23.apexvelocity3d"
     },
     "web": {
       "bundler": "metro",

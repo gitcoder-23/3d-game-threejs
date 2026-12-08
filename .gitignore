@@ -55,3 +55,9 @@ pnpm-debug.*
 *.njsproj
 *.sln
 *.sw?
+
+build/android/
+build/ios/
+
+android/
+ios/
