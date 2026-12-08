@@ -144,7 +144,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </View>
                 <View style={styles.devHeroMeta}>
                   <Text style={styles.devLabel}>LEAD ARCHITECT &amp; DEVELOPER</Text>
-                  <Text style={styles.devName}>Prabhat</Text>
+                  <Text style={styles.devName}>
+                    {[
+                      { ch: 'P', col: '#facc15' },
+                      { ch: 'r', col: '#fbbf24' },
+                      { ch: 'a', col: '#fb923c' },
+                      { ch: 'b', col: '#f472b6' },
+                      { ch: 'h', col: '#c084fc' },
+                      { ch: 'a', col: '#60a5fa' },
+                      { ch: 't', col: '#38bdf8' },
+                    ].map((item, i) => (
+                      <Text key={i} style={{ color: item.col }}>
+                        {item.ch}
+                      </Text>
+                    ))}
+                  </Text>
                   <Text style={styles.devExp}>
                     7+ Years Experience • Full-Stack Web, Mobile &amp; 3D Game Development
                   </Text>

@@ -1135,10 +1135,15 @@ kbd {
 .dev-hero-name {
   font-family: 'Apple Chancery', 'Segoe Script', 'Brush Script MT', Georgia, serif;
   font-style: italic;
-  font-size: 1.65rem;
+  font-size: 1.75rem;
   font-weight: 800;
-  color: #facc15;
+  background: linear-gradient(90deg, #facc15, #f97316, #f43f5e, #38bdf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.35));
   margin: 2px 0;
+  width: fit-content;
 }
 
 .dev-hero-exp {
