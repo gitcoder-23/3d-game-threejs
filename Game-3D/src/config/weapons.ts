@@ -1,0 +1,142 @@
+import type { BombSpec, GunSpec } from '../types/game';
+
+export const GUN_CATALOG: GunSpec[] = [
+  {
+    id: 'rusty_blaster',
+    name: 'Standard Blaster',
+    category: 'LIGHT • UNLIMITED',
+    price: 0,
+    damage: 3,
+    cooldown: 0.34,
+    barrels: 1,
+    color: 0x94a3b8,
+    scale: 0.55,
+    accentHex: '#94a3b8',
+    iconSvg:
+      '<svg viewBox="0 0 32 32"><path d="M4 13h18l3-3v8l-3-3H4v-2zm21 1h4" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="10" cy="14" r="2" fill="currentColor"/></svg>',
+  },
+  {
+    id: 'viper_smg',
+    name: 'Viper SMG',
+    category: 'RAPID FIRE',
+    price: 150,
+    damage: 7,
+    cooldown: 0.16,
+    barrels: 1,
+    color: 0x22c55e,
+    scale: 0.68,
+    accentHex: '#22c55e',
+    iconSvg:
+      '<svg viewBox="0 0 32 32"><path d="M3 12h19l4-2v7l-4-2H14v5h-4v-5H3v-3z" fill="currentColor"/><path d="M27 13h3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  },
+  {
+    id: 'twin_vulcan',
+    name: 'Twin Vulcan',
+    category: 'HEAVY DUAL',
+    price: 350,
+    damage: 11,
+    cooldown: 0.18,
+    barrels: 2,
+    color: 0x38bdf8,
+    scale: 0.8,
+    accentHex: '#38bdf8',
+    iconSvg:
+      '<svg viewBox="0 0 32 32"><rect x="4" y="9" width="20" height="4" rx="1.5" fill="currentColor"/><rect x="4" y="17" width="20" height="4" rx="1.5" fill="currentColor"/><path d="M25 11h4M25 19h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  },
+  {
+    id: 'plasma_rail',
+    name: 'Plasma Railgun',
+    category: 'ENERGY PIERCE',
+    price: 650,
+    damage: 24,
+    cooldown: 0.28,
+    barrels: 2,
+    color: 0xa855f7,
+    scale: 1.05,
+    accentHex: '#a855f7',
+    iconSvg:
+      '<svg viewBox="0 0 32 32"><path d="M3 14h20l4-4v12l-4-4H3v-4z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M7 16h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="16" r="2.5" fill="currentColor"/></svg>',
+  },
+  {
+    id: 'hellfire_gatling',
+    name: 'Hellfire Gatling',
+    category: 'BOSS KILLER',
+    price: 1000,
+    damage: 16,
+    cooldown: 0.12,
+    barrels: 3,
+    color: 0xf43f5e,
+    scale: 0.95,
+    accentHex: '#f43f5e',
+    iconSvg:
+      '<svg viewBox="0 0 32 32"><rect x="3" y="8" width="21" height="3" rx="1" fill="currentColor"/><rect x="3" y="14" width="23" height="3" rx="1" fill="currentColor"/><rect x="3" y="20" width="21" height="3" rx="1" fill="currentColor"/><path d="M27 15.5h3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  },
+];
+
+export const BOMB_CATALOG: BombSpec[] = [
+  {
+    id: 'frag_bomb',
+    name: 'Frag Grenade',
+    category: 'EXPLOSIVE',
+    price: 100,
+    packSize: 3,
+    damage: 26,
+    radius: 3.8,
+    color: 0xfacc15,
+    accentHex: '#facc15',
+    iconSvg:
+      '<svg viewBox="0 0 32 32"><circle cx="15" cy="18" r="8" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M19 11l4-4m1-2l2 2" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><circle cx="15" cy="18" r="3" fill="currentColor"/></svg>',
+  },
+  {
+    id: 'cluster_mine',
+    name: 'Cluster Mine',
+    category: 'AREA BLAST',
+    price: 220,
+    packSize: 3,
+    damage: 44,
+    radius: 5.2,
+    color: 0xf97316,
+    accentHex: '#f97316',
+    iconSvg:
+      '<svg viewBox="0 0 32 32"><polygon points="16,5 26,23 6,23" fill="none" stroke="currentColor" stroke-width="2.3"/><circle cx="16" cy="18" r="3" fill="currentColor"/></svg>',
+  },
+  {
+    id: 'emp_shock',
+    name: 'EMP Shockwave',
+    category: 'TECH PULSE',
+    price: 380,
+    packSize: 3,
+    damage: 64,
+    radius: 6.5,
+    color: 0x38bdf8,
+    accentHex: '#38bdf8',
+    iconSvg:
+      '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><path d="M17 7l-6 10h5l-1 8 7-11h-5l0-7z" fill="currentColor"/></svg>',
+  },
+  {
+    id: 'dragon_napalm',
+    name: 'Dragon Napalm',
+    category: 'INCENDIARY',
+    price: 550,
+    packSize: 3,
+    damage: 90,
+    radius: 7.5,
+    color: 0xef4444,
+    accentHex: '#ef4444',
+    iconSvg:
+      '<svg viewBox="0 0 32 32"><path d="M16 4c4 5 7 9 7 14a7 7 0 1 1-14 0c0-5 3-9 7-14z" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M16 14c2 2 3 4 3 6a3 3 0 1 1-6 0c0-2 1-4 3-6z" fill="currentColor"/></svg>',
+  },
+  {
+    id: 'nova_nuke',
+    name: 'Nova Nuke',
+    category: 'ULTIMATE',
+    price: 900,
+    packSize: 2,
+    damage: 145,
+    radius: 10.0,
+    color: 0xd946ef,
+    accentHex: '#d946ef',
+    iconSvg:
+      '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="16" cy="16" r="3" fill="currentColor"/><path d="M16 6v5M7 21l4-3M25 21l-4-3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  },
+];

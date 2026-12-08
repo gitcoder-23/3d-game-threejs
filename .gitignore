@@ -1,0 +1,57 @@
+# Dependencies (Web & Mobile)
+node_modules/
+**/node_modules/
+
+# Web Build Outputs (Vite / Three.js)
+dist/
+dist-ssr/
+**/dist/
+*.local
+
+# Expo & React Native
+.expo/
+**/.expo/
+web-build/
+**/web-build/
+expo-env.d.ts
+.metro-health-check*
+
+# Native Mobile Build & Signing Artifacts (iOS / Android)
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+*.apk
+*.aab
+*.ipa
+ios/Pods/
+android/.gradle/
+android/app/build/
+
+# TypeScript
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+pnpm-debug.*
+
+# Environment Variables
+.env
+.env*.local
+
+# OS & Editors
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

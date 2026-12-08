@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "APEX VELOCITY 3D",
+    "slug": "apex-velocity-3d",
+    "version": "1.0.0",
+    "orientation": "landscape",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#070d1f"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#070d1f"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}

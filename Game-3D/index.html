@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>APEX VELOCITY — 30-Stage Grand Prix</title>
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Three.js WebGL Mount -->
+      <div id="game-canvas-container"></div>
+
+      <!-- Motorsport HUD (Visible during Countdown & Race) -->
+      <div id="hud" class="hud hidden">
+        <div class="hud-top">
+          <div class="hud-left-stack">
+            <div class="banner-row">
+              <div id="hud-stage-banner" class="stage-banner">STAGE 1/14</div>
+              <div id="hud-weather-pill" class="weather-pill">☀ CLEAR SKY</div>
+              <div id="hud-coins-pill" class="coins-pill mono">🪙 500 CR</div>
+            </div>
+            <div class="hud-panel telemetry-panel">
+              <div class="pos-badge">
+                <span id="hud-pos" class="pos-num">1</span>
+                <span id="hud-pos-suffix" class="pos-suffix">ST</span>
+                <span id="hud-pos-total" class="pos-total">/ 4</span>
+              </div>
+              <div class="divider"></div>
+              <div class="lap-block">
+                <span class="label">LAP</span>
+                <span id="hud-lap" class="value">1 / 2</span>
+              </div>
+              <div class="divider"></div>
+              <div class="time-block">
+                <div class="time-row">
+                  <span class="label">TIME</span>
+                  <span id="hud-time" class="value mono">00:00.00</span>
+                </div>
+                <div class="time-row sub">
+                  <span class="label">BEST</span>
+                  <span id="hud-best-lap" class="value mono">--:--.--</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-top-right">
+            <div class="hud-actions">
+              <button id="btn-camera" class="icon-btn" title="Switch Camera (C)">CAM</button>
+              <button id="btn-mute" class="icon-btn" title="Toggle Audio (M)">
+                <span id="mute-label">SFX ON</span>
+              </button>
+              <button id="btn-hud-settings" class="icon-btn" title="Settings">⚙</button>
+              <button id="btn-pause" class="icon-btn" title="Pause (Esc)">II</button>
+            </div>
+            <div class="hud-panel minimap-panel">
+              <canvas id="minimap-canvas" width="128" height="128"></canvas>
+            </div>
+            <div class="hud-panel speed-cluster">
+              <div class="tachometer">
+                <svg viewBox="0 0 120 75" class="tach-svg">
+                  <path d="M 15 65 A 48 48 0 0 1 105 65" class="tach-bg" />
+                  <path id="tach-arc" d="M 15 65 A 48 48 0 0 1 105 65" class="tach-fill" />
+                </svg>
+                <div class="speed-readout">
+                  <span id="hud-speed" class="speed-num mono">0</span>
+                  <span class="speed-unit">KM/H</span>
+                </div>
+                <div id="hud-gear" class="gear-badge">N</div>
+              </div>
+              <div class="nitro-container">
+                <div class="nitro-header">
+                  <span>NITRO</span>
+                  <span id="hud-nitro-pct" class="mono">100%</span>
+                </div>
+                <div class="nitro-track">
+                  <div id="hud-nitro-bar" class="nitro-fill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Boss Combat HP Bars (Visible on Even Boss Stages) -->
+        <div id="boss-combat-hud" class="boss-combat-hud hidden">
+          <div class="hp-group">
+            <span class="hp-label">PLAYER HULL</span>
+            <div class="hp-track"><div id="player-hp-fill" class="hp-fill player"></div></div>
+          </div>
+          <div class="vs-badge">VS</div>
+          <div class="hp-group right">
+            <span id="boss-name-label" class="hp-label boss">DRACULA BOSS</span>
+            <div class="hp-track"><div id="boss-hp-fill" class="hp-fill boss"></div></div>
+          </div>
+        </div>
+
+        <div id="damage-flash" class="damage-flash hidden"></div>
+
+        <!-- Center Alerts -->
+        <div id="wrong-way-alert" class="alert-pill hidden">WRONG WAY</div>
+        <div id="drift-toast" class="drift-toast hidden">
+          DRIFT <span id="drift-points">+0</span>
+        </div>
+
+        <!-- Countdown Overlay -->
+        <div id="countdown-overlay" class="countdown-overlay hidden">
+          <div id="countdown-text" class="countdown-text">3</div>
+        </div>
+
+        <!-- Bottom Bar -->
+        <div class="hud-bottom">
+          <div class="controls-hint">
+            <span><kbd>WASD</kbd> Drive</span>
+            <span><kbd>SPACE</kbd> Drift</span>
+            <span><kbd>SHIFT</kbd> Nitro</span>
+            <span><kbd>F</kbd> Gun</span>
+            <span><kbd>G</kbd> Bomb</span>
+            <span><kbd>C</kbd> Cam</span>
+          </div>
+        </div>
+
+        <!-- Mobile / Touch Controls -->
+        <div id="touch-controls" class="touch-controls">
+          <div class="touch-left">
+            <button id="touch-gas-btn" class="touch-btn touch-action-btn accent-green" aria-label="Gas">
+              <svg viewBox="0 0 24 24" class="touch-icon"><path d="M12 3v10m0-10l-4 4m4-4l4 4M5 17h14v3H5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>GAS</span>
+            </button>
+            <button id="touch-nitro-btn" class="touch-btn touch-action-btn accent-cyan" aria-label="Nitro">
+              <svg viewBox="0 0 24 24" class="touch-icon"><path d="M12 2c2.5 3.2 4 6.2 4 9a4 4 0 1 1-8 0c0-2.8 1.5-5.8 4-9zm0 11a1.5 1.5 0 0 0 0 3 1.5 1.5 0 0 0 0-3z" fill="currentColor"/></svg>
+              <span>NITRO</span>
+            </button>
+            <button id="touch-drift-btn" class="touch-btn touch-action-btn accent-amber" aria-label="Drift">
+              <svg viewBox="0 0 24 24" class="touch-icon"><path d="M4 17c4-8 10-8 14-1m-3-3l4 3-3 3M4 20c3-4 6-5 9-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>DRIFT</span>
+            </button>
+            <button id="touch-super-btn" class="touch-btn touch-action-btn accent-purple" aria-label="Super Fast">
+              <svg viewBox="0 0 24 24" class="touch-icon"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" fill="currentColor"/></svg>
+              <span>FAST</span>
+            </button>
+            <button id="touch-gun-btn" class="touch-btn touch-action-btn accent-red" aria-label="Fire Gun">
+              <svg viewBox="0 0 24 24" class="touch-icon"><path d="M3 10h13l3-3v10l-3-3H3v-4zm16 2h3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>GUN</span>
+            </button>
+            <button id="touch-bomb-btn" class="touch-btn touch-action-btn accent-orange" aria-label="Drop Bomb">
+              <svg viewBox="0 0 24 24" class="touch-icon"><circle cx="11" cy="14" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 9l3-3m1-2l1 1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span>BOMB</span>
+            </button>
+          </div>
+          <div class="touch-right">
+            <div class="dpad-circle">
+              <button id="touch-up-btn" class="dpad-btn dpad-up" aria-label="Move Up / Forward">▲</button>
+              <button id="touch-left-btn" class="dpad-btn dpad-left" aria-label="Steer Left">◀</button>
+              <button id="touch-right-btn" class="dpad-btn dpad-right" aria-label="Steer Right">▶</button>
+              <button id="touch-down-btn" class="dpad-btn dpad-down" aria-label="Move Down / Brake">▼</button>
+              <div class="dpad-center"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Auth Overlay (Login / Register with Required Validation & Eye Toggle) -->
+      <div id="auth-overlay" class="overlay-backdrop auth-backdrop">
+        <div id="auth-card" class="menu-card auth-card">
+          <div class="brand-badge">DRIVER LICENSE • AUTHENTICATION</div>
+          <h1 class="game-title">APEX <span>VELOCITY</span></h1>
+          <div class="developer-credit">Developed by -- <span>Prabhat</span></div>
+          <p id="auth-subtitle" class="game-subtitle">Create your driver license to enter the 30-stage Grand Prix.</p>
+
+          <div class="armory-tabs">
+            <button id="auth-tab-login" class="armory-tab" data-auth="login">LOGIN</button>
+            <button id="auth-tab-register" class="armory-tab active" data-auth="register">REGISTER</button>
+          </div>
+
+          <div id="auth-general-err" class="auth-error-banner hidden"></div>
+
+          <div class="auth-field">
+            <label class="section-label" for="auth-first-name">FIRST NAME *</label>
+            <input id="auth-first-name" type="text" class="auth-input" placeholder="Enter first name" />
+            <span id="err-first-name" class="field-error hidden">First Name is required</span>
+          </div>
+
+          <div class="auth-field">
+            <label class="section-label" for="auth-last-name">LAST NAME *</label>
+            <input id="auth-last-name" type="text" class="auth-input" placeholder="Enter last name" />
+            <span id="err-last-name" class="field-error hidden">Last Name is required</span>
+          </div>
+
+          <div class="auth-field">
+            <label class="section-label" for="auth-password">PASSWORD *</label>
+            <div class="password-wrap">
+              <input id="auth-password" type="password" class="auth-input" placeholder="Min 6 characters" />
+              <button id="btn-toggle-pw" type="button" class="eye-btn" title="Show/Hide Password">👁</button>
+            </div>
+            <span id="err-password" class="field-error hidden">Password is required</span>
+          </div>
+
+          <button id="btn-auth-submit" class="primary-btn">CREATE LICENSE &amp; RACE</button>
+        </div>
+      </div>
+
+      <!-- Main Menu Overlay -->
+      <div id="menu-overlay" class="overlay-backdrop hidden">
+        <div class="menu-card">
+          <div class="menu-top-row">
+            <div class="brand-badge">NO LIMITS • PURE ADRENALINE • 30 STAGES</div>
+            <div class="menu-top-actions">
+              <button id="btn-menu-mute" class="mini-icon-btn" title="Toggle Sound">🔊</button>
+              <button id="btn-menu-settings" class="mini-icon-btn" title="Settings">⚙</button>
+              <button id="btn-logout" class="logout-pill" title="Logout">
+                <span id="driver-name-label">Driver</span> ⏻
+              </button>
+            </div>
+          </div>
+          <h1 class="game-title">APEX <span>VELOCITY</span></h1>
+          <p class="game-subtitle">Own the asphalt, outgun the Dracula Bosses, and conquer 30 relentless circuits across 7 extreme worlds.</p>
+
+          <div class="menu-section">
+            <div id="lbl-difficulty" class="section-label">DIFFICULTY</div>
+            <div id="difficulty-selector" class="diff-grid">
+              <button class="diff-opt" data-diff="easy">EASY</button>
+              <button class="diff-opt active" data-diff="normal">NORMAL</button>
+              <button class="diff-opt" data-diff="hard">HARD</button>
+            </div>
+          </div>
+
+          <div class="menu-section">
+            <div class="section-label">SELECT LIVERY</div>
+            <div id="livery-selector" class="livery-grid"></div>
+          </div>
+
+          <div class="menu-section">
+            <div class="section-header-row">
+              <span id="lbl-weapon-shop" class="section-label">WEAPON SHOP &amp; ARMORY <span class="boss-hint-tag">• For Boss level</span></span>
+              <span id="armory-credits" class="credits-badge mono">250 CR</span>
+            </div>
+            <div class="armory-tabs">
+              <button class="armory-tab active" data-tab="guns">GUNS (UNLIMITED)</button>
+              <button class="armory-tab" data-tab="bombs">BOMBS (LIMITED)</button>
+            </div>
+            <div id="weapon-shop-list" class="weapon-shop-list"></div>
+          </div>
+
+          <div class="menu-section">
+            <div class="section-header-row">
+              <span id="lbl-stage-select" class="section-label">STAGE SELECT (EVEN = DRACULA BOSS)</span>
+              <span id="selected-stage-info" class="stage-info-tag">Stage 1 • Emerald Valley</span>
+            </div>
+            <div id="stage-selector" class="stage-grid"></div>
+          </div>
+
+          <button id="btn-start-race" class="primary-btn">START STAGE 1</button>
+        </div>
+      </div>
+
+      <!-- Settings Modal (Language, Sound & Developer Info) -->
+      <div id="settings-overlay" class="overlay-backdrop hidden">
+        <div class="modal-card settings-card">
+          <div class="section-header-row">
+            <h2 id="lbl-settings-title" style="margin:0;">SETTINGS</h2>
+            <button id="btn-close-settings" class="mini-icon-btn">✕</button>
+          </div>
+
+          <div class="settings-sound-row">
+            <span class="section-label" style="margin:0;">GAME AUDIO</span>
+            <button id="btn-settings-sound" class="sound-toggle-btn">🔊 SOUND ON</button>
+          </div>
+
+          <div class="armory-tabs" style="margin-top:10px;">
+            <button id="stab-lang" class="armory-tab active" data-stab="lang">🌐 WORLD LANGUAGES (20)</button>
+            <button id="stab-dev" class="armory-tab" data-stab="dev">👨‍💻 DEVELOPER INFO</button>
+          </div>
+
+          <div id="settings-lang-pane" class="settings-pane">
+            <div id="lang-grid" class="lang-grid"></div>
+          </div>
+
+          <div id="settings-dev-pane" class="settings-pane hidden">
+            <div class="dev-hero-card">
+              <div class="dev-hero-tag">LEAD ARCHITECT &amp; DEVELOPER</div>
+              <div class="dev-hero-name">Prabhat</div>
+              <div class="dev-hero-exp">7+ Years Experience • Full-Stack Web, Mobile App &amp; 3D Game Development</div>
+            </div>
+
+            <div class="section-label" style="margin-top:12px;">CAREER TIMELINE</div>
+            <div class="dev-timeline">
+              <div class="dev-tl-item"><strong>1. PwC</strong> — Assistant Manager <span class="present-pill">PRESENT</span></div>
+              <div class="dev-tl-item"><strong>2. LTM (LTIMindtree)</strong> — Specialist - Software Engineer</div>
+              <div class="dev-tl-item"><strong>3. Capital Numbers</strong> — Software Engineer</div>
+              <div class="dev-tl-item"><strong>4. Clixlogic</strong> — Software Engineer</div>
+            </div>
+
+            <div class="section-label" style="margin-top:12px;">FEATURED AI PROJECT</div>
+            <a href="https://obsidian-ai-1.vercel.app/" target="_blank" rel="noopener noreferrer" class="ai-project-link">
+              <span>✨ <strong>Obsidian AI</strong> — Autonomous AI Agent</span>
+              <span>↗</span>
+            </a>
+
+            <div class="section-label" style="margin-top:12px;">QUALIFICATIONS &amp; EXPERTISE</div>
+            <ul class="qual-list">
+              <li>B.Tech in Electronics &amp; Communication Engineering from IEM Kolkata</li>
+              <li>Database Architecture &amp; Optimization (MySQL, PostgreSQL, MongoDB, SQLite)</li>
+              <li>AI &amp; Agentic Systems Engineering (LLMs, Autonomous AI Agents, Prompt Engineering)</li>
+              <li>Enterprise Full-Stack &amp; Cloud Advisory (React, Node.js, TypeScript, Next.js)</li>
+              <li>Cross-Platform Mobile &amp; 3D Game Engineering (React Native, Expo, Three.js, WebGL)</li>
+            </ul>
+
+            <div class="section-label" style="margin-top:12px;">CERTIFICATIONS</div>
+            <div class="cert-list">
+              <div class="cert-item">🎓 <strong>Great Learning</strong> — Artificial Intelligence Certificate <span class="cert-badge">VERIFIED</span></div>
+              <div class="cert-item claude">✨ <strong>Anthropic Claude</strong> — Claude AI Certification <span class="cert-badge claude">AI CERT</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Modal -->
+      <div id="pause-overlay" class="overlay-backdrop hidden">
+        <div class="modal-card">
+          <h2>RACE PAUSED</h2>
+          <div class="modal-actions">
+            <button id="btn-resume" class="primary-btn">RESUME RACE</button>
+            <button id="btn-restart-pause" class="secondary-btn">RESTART STAGE</button>
+            <button id="btn-quit-pause" class="secondary-btn">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Race Finish / Results Modal -->
+      <div id="results-overlay" class="overlay-backdrop hidden">
+        <div class="modal-card results-card">
+          <div id="victory-hostess" class="victory-hostess hidden">
+            <div class="hostess-avatar-wrap">
+              <img id="hostess-avatar-img" src="/assets/victory-lady-1.jpg" alt="Victory Cheer Hostess" class="hostess-avatar" />
+              <span class="hostess-sparkle s1">✦</span>
+              <span class="hostess-sparkle s2">✦</span>
+            </div>
+            <div class="speech-bubble">
+              <span class="speech-tag">RACE HOSTESS</span>
+              <p id="hostess-quote">"Nice! You are wonderful!"</p>
+            </div>
+          </div>
+          <div id="results-badge" class="brand-badge">STAGE COMPLETE</div>
+          <h2 id="results-title">1ST PLACE!</h2>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">TOTAL TIME</span>
+              <span id="res-total-time" class="stat-val mono">00:00.00</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">BEST LAP</span>
+              <span id="res-best-lap" class="stat-val mono">00:00.00</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">TOP SPEED</span>
+              <span id="res-top-speed" class="stat-val mono">0 KM/H</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">DRIFT SCORE</span>
+              <span id="res-drift-score" class="stat-val mono">0</span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-next-stage" class="primary-btn">NEXT STAGE ▶</button>
+            <button id="btn-race-again" class="secondary-btn">RETRY STAGE</button>
+            <button id="btn-results-menu" class="secondary-btn">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
