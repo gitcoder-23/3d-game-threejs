@@ -7,6 +7,7 @@ export interface AudioManager {
   playLapChime: (isFinish?: boolean) => void;
   playGunshot: (isBoss?: boolean) => void;
   playExplosion: () => void;
+  playCoinPickup: () => void;
   speakCheer: (text: string) => void;
 }
 
@@ -244,6 +245,26 @@ export function createAudioManager(): AudioManager {
     });
   }
 
+  const playCoinPickup = (): void => {
+    if (!initialized || !ctx || !masterGain || muted) return;
+    const now = ctx.currentTime;
+    const notes = [987.77, 1318.51];
+    notes.forEach((freq, idx) => {
+      if (!ctx || !masterGain) return;
+      const start = now + idx * 0.055;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.22, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.16);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(start);
+      osc.stop(start + 0.17);
+    });
+  };
+
   const speakCheer = (text: string): void => {
     if (muted || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
@@ -269,6 +290,7 @@ export function createAudioManager(): AudioManager {
     playLapChime,
     playGunshot,
     playExplosion,
+    playCoinPickup,
     speakCheer,
   };
 }

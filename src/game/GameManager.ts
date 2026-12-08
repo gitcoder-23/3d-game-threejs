@@ -12,6 +12,7 @@ import { createAIRacer, type AIRacer } from './AIRacer';
 import { createVFXManager } from './VFXManager';
 import { createWeaponManager } from './WeaponManager';
 import { createWeatherManager } from './WeatherManager';
+import { createCoinManager } from './CoinManager';
 import { createCameraController } from './CameraController';
 import { createHUD, formatTime } from '../ui/HUD';
 
@@ -51,6 +52,7 @@ export function createGameManager(container: HTMLElement): GameManager {
   const vfx = createVFXManager(engine.scene);
   const weapons = createWeaponManager(engine.scene, vfx, audio);
   const weather = createWeatherManager(engine.scene);
+  const coins = createCoinManager(engine.scene, track, vfx, audio);
   const cameraCtrl = createCameraController(engine.camera);
   const hud = createHUD(track);
 
@@ -258,6 +260,7 @@ export function createGameManager(container: HTMLElement): GameManager {
     engine.applyBiomeTheme(biome);
     weather.setBiome(biome);
     track.buildStage(stage, biome);
+    coins.spawnOnTrack();
     hud.recomputeMinimap();
     hud.setStageBanner(stage, biome.name);
     spawnOpponents(stage);
@@ -601,6 +604,12 @@ export function createGameManager(container: HTMLElement): GameManager {
     vfx.update(dt);
     track.updateEnvironment(dt);
     weather.update(dt, playerPhysics.position, state === 'RACING');
+    coins.update(dt, playerPhysics, (amount) => {
+      if (state === 'RACING') {
+        credits += amount;
+        eventBus.emit('upgrades:changed');
+      }
+    });
     cameraCtrl.update(dt, playerPhysics);
     engine.updateShadowTarget(playerPhysics.position);
 
@@ -623,6 +632,7 @@ export function createGameManager(container: HTMLElement): GameManager {
         bossMaxHp,
         bombCooldownRatio: Math.max(0, playerBombCooldown / getPlayerBombMaxCooldown()),
         weather: weather.currentWeather,
+        credits,
       });
     }
   };

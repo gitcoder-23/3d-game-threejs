@@ -20,6 +20,7 @@ export interface HUDUpdatePayload {
   bossMaxHp: number;
   bombCooldownRatio: number;
   weather: WeatherKind;
+  credits: number;
 }
 
 export interface HUD {
@@ -64,6 +65,7 @@ export function createHUD(track: Track): HUD {
   const countdownTextEl = document.getElementById('countdown-text')!;
   const stageBannerEl = document.getElementById('hud-stage-banner')!;
   const weatherPillEl = document.getElementById('hud-weather-pill')!;
+  const coinsPillEl = document.getElementById('hud-coins-pill')!;
   const bossCombatHudEl = document.getElementById('boss-combat-hud')!;
   const bossNameLabelEl = document.getElementById('boss-name-label')!;
   const playerHpFillEl = document.getElementById('player-hp-fill')!;
@@ -188,8 +190,10 @@ export function createHUD(track: Track): HUD {
     bossMaxHp,
     bombCooldownRatio,
     weather,
+    credits,
   }: HUDUpdatePayload): void => {
     weatherPillEl.textContent = WEATHER_LABELS[weather];
+    coinsPillEl.textContent = `🪙 ${credits} CR`;
     const suffixes = ['ST', 'ND', 'RD', 'TH'];
     posEl.textContent = String(positionRank);
     posSuffixEl.textContent = suffixes[positionRank - 1] || 'TH';
