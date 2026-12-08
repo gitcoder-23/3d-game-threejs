@@ -1,6 +1,14 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Image, Platform, StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import React, { useEffect, useRef } from "react";
+import {
+  Animated,
+  Easing,
+  Image,
+  Platform,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 
 interface SplashScreenProps {
   onFinish: () => void;
@@ -20,7 +28,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
         duration: 750,
         easing: Easing.linear,
         useNativeDriver: true,
-      })
+      }),
     ).start();
 
     Animated.parallel([
@@ -59,11 +67,14 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
 
   const barWidth = progress.interpolate({
     inputRange: [0, 1],
-    outputRange: ['0%', '100%'],
+    outputRange: ["0%", "100%"],
   });
 
   return (
-    <LinearGradient colors={['#050914', '#0f172a', '#1e1b4b']} style={styles.container}>
+    <LinearGradient
+      colors={["#050914", "#0f172a", "#1e1b4b"]}
+      style={styles.container}
+    >
       {/* Animated Speed Streaks */}
       {[0, 1, 2, 3, 4].map((idx) => (
         <Animated.View
@@ -82,14 +93,14 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
 
       {/* Speeding Car Badge */}
       <Animated.View
-        style={[
-          styles.carStage,
-          { transform: [{ translateX: carSlide }] },
-        ]}
+        style={[styles.carStage, { transform: [{ translateX: carSlide }] }]}
       >
         <View style={styles.nitroTrail} />
         <View style={styles.carCircle}>
-          <Image source={require('../../assets/icon.png')} style={styles.carIconImg} />
+          <Image
+            source={require("../../assets/icon.png")}
+            style={styles.carIconImg}
+          />
         </View>
         <View style={styles.speedDotTrail} />
       </Animated.View>
@@ -102,12 +113,14 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
         ]}
       >
         <View style={styles.badge}>
-          <Text style={styles.badgeText}>NO LIMITS • PURE ADRENALINE • 30 STAGES</Text>
+          <Text style={styles.badgeText}>
+            NO LIMITS • PURE ADRENALINE • 30 STAGES
+          </Text>
         </View>
         <Text style={styles.title}>
           APEX <Text style={styles.titleAccent}>VELOCITY</Text>
         </Text>
-        <Text style={styles.credit}>
+        {/* <Text style={styles.credit}>
           Developed by -{' '}
           <Text style={styles.creditName}>
             {[
@@ -123,7 +136,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
               </Text>
             ))}
           </Text>
-        </Text>
+        </Text> */}
       </Animated.View>
 
       {/* Turbo Loader */}
@@ -140,27 +153,27 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     padding: 24,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   speedLine: {
-    position: 'absolute',
+    position: "absolute",
     height: 3,
-    backgroundColor: '#38bdf8',
+    backgroundColor: "#38bdf8",
     borderRadius: 99,
   },
   carStage: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginBottom: 24,
   },
   nitroTrail: {
     width: 68,
     height: 10,
     borderRadius: 99,
-    backgroundColor: '#f97316',
+    backgroundColor: "#f97316",
     marginRight: -16,
     opacity: 0.85,
   },
@@ -168,97 +181,97 @@ const styles = StyleSheet.create({
     width: 18,
     height: 4,
     borderRadius: 99,
-    backgroundColor: '#38bdf8',
+    backgroundColor: "#38bdf8",
     marginLeft: 6,
   },
   carCircle: {
     width: 112,
     height: 112,
     borderRadius: 56,
-    backgroundColor: 'rgba(56, 189, 248, 0.14)',
+    backgroundColor: "rgba(56, 189, 248, 0.14)",
     borderWidth: 2,
-    borderColor: '#38bdf8',
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
+    borderColor: "#38bdf8",
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
   },
   carIconImg: {
-    width: '100%',
-    height: '100%',
-    resizeMode: 'cover',
+    width: "100%",
+    height: "100%",
+    resizeMode: "cover",
   },
   titleWrap: {
-    alignItems: 'center',
+    alignItems: "center",
   },
   badge: {
-    backgroundColor: 'rgba(56, 189, 248, 0.14)',
+    backgroundColor: "rgba(56, 189, 248, 0.14)",
     borderWidth: 1,
-    borderColor: 'rgba(56, 189, 248, 0.4)',
+    borderColor: "rgba(56, 189, 248, 0.4)",
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 999,
     marginBottom: 12,
   },
   badgeText: {
-    color: '#38bdf8',
+    color: "#38bdf8",
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: "800",
     letterSpacing: 1.4,
   },
   title: {
     fontSize: 38,
-    fontWeight: '900',
-    color: '#f8fafc',
+    fontWeight: "900",
+    color: "#f8fafc",
     letterSpacing: 1,
   },
   titleAccent: {
-    color: '#38bdf8',
+    color: "#38bdf8",
   },
   credit: {
     marginTop: 6,
     fontSize: 13,
-    color: '#94a3b8',
-    fontWeight: '600',
+    color: "#94a3b8",
+    fontWeight: "600",
   },
   creditName: {
     fontFamily: Platform.select({
-      ios: 'Snell Roundhand',
-      android: 'serif',
+      ios: "Snell Roundhand",
+      android: "serif",
       web: "'Apple Chancery', 'Brush Script MT', 'Segoe Script', Georgia, serif",
     }),
-    color: '#facc15',
+    color: "#facc15",
     fontSize: 24,
-    fontWeight: '800',
-    fontStyle: 'italic',
+    fontWeight: "800",
+    fontStyle: "italic",
     letterSpacing: 1,
-    textShadowColor: 'rgba(250, 204, 21, 0.55)',
+    textShadowColor: "rgba(250, 204, 21, 0.55)",
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 10,
   },
   loaderWrap: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 52,
-    width: '78%',
+    width: "78%",
     maxWidth: 320,
-    alignItems: 'center',
+    alignItems: "center",
   },
   loaderLabel: {
-    color: '#94a3b8',
+    color: "#94a3b8",
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: "700",
     letterSpacing: 1.5,
     marginBottom: 8,
   },
   loaderTrack: {
-    width: '100%',
+    width: "100%",
     height: 7,
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: "rgba(255,255,255,0.1)",
     borderRadius: 99,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   loaderFill: {
-    height: '100%',
-    backgroundColor: '#38bdf8',
+    height: "100%",
+    backgroundColor: "#38bdf8",
     borderRadius: 99,
   },
 });
