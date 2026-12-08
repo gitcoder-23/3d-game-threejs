@@ -225,7 +225,21 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
             </Pressable>
 
             <Text style={styles.credit}>
-              Developed by -- <Text style={styles.creditName}>Prabhat</Text>
+              Developed by -{' '}
+              <Text style={styles.creditName}>
+                {[
+                  { ch: 'P', col: '#facc15' },
+                  { ch: 'r', col: '#fb923c' },
+                  { ch: 'i', col: '#f472b6' },
+                  { ch: 'n', col: '#c084fc' },
+                  { ch: 'c', col: '#60a5fa' },
+                  { ch: 'e', col: '#38bdf8' },
+                ].map((item, i) => (
+                  <Text key={i} style={{ color: item.col }}>
+                    {item.ch}
+                  </Text>
+                ))}
+              </Text>
             </Text>
           </Animated.View>
         </ScrollView>
