@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { ControlInputs, ControlMode, RaceResult, RaceTelemetry, StageConfig } from '../types/game';
 import { BIOMES } from '../config/stages';
 import { VICTORY_AVATARS } from '../config/avatars';
-import { getLanguageOption } from '../config/i18n';
+import { getLanguageOption, getTranslations } from '../config/i18n';
 
 interface RaceHUDProps {
   stage: StageConfig;
@@ -65,6 +65,7 @@ export const RaceHUD: React.FC<RaceHUDProps> = ({
   onNextStage,
   onExitMenu,
 }) => {
+  const t = getTranslations(language);
   const setCtrl = (patch: Partial<ControlInputs>): void => {
     Object.assign(controlsRef.current, patch);
   };
@@ -97,14 +98,14 @@ export const RaceHUD: React.FC<RaceHUDProps> = ({
             </Text>
             <View style={styles.vDivider} />
             <View>
-              <Text style={styles.microLabel}>LAP</Text>
+              <Text style={styles.microLabel}>{t.lap}</Text>
               <Text style={styles.valText}>
                 {Math.min(telemetry.lap, telemetry.totalLaps)}/{telemetry.totalLaps}
               </Text>
             </View>
             <View style={styles.vDivider} />
             <View>
-              <Text style={styles.microLabel}>TIME</Text>
+              <Text style={styles.microLabel}>{t.time}</Text>
               <Text style={styles.valText}>{formatTime(telemetry.raceTime)}</Text>
             </View>
           </View>
@@ -315,15 +316,15 @@ export const RaceHUD: React.FC<RaceHUDProps> = ({
       {paused ? (
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>RACE PAUSED</Text>
+            <Text style={styles.modalTitle}>{t.paused}</Text>
             <Pressable style={styles.modalPrimaryBtn} onPress={onTogglePause}>
-              <Text style={styles.modalBtnText}>RESUME</Text>
+              <Text style={styles.modalBtnText}>{t.resume}</Text>
             </Pressable>
             <Pressable style={styles.modalSecondaryBtn} onPress={onRetry}>
-              <Text style={styles.modalBtnText}>RESTART STAGE</Text>
+              <Text style={styles.modalBtnText}>{t.restart}</Text>
             </Pressable>
             <Pressable style={styles.modalSecondaryBtn} onPress={onExitMenu}>
-              <Text style={styles.modalBtnText}>MAIN MENU</Text>
+              <Text style={styles.modalBtnText}>{t.mainMenu}</Text>
             </Pressable>
           </View>
         </View>
@@ -372,14 +373,14 @@ export const RaceHUD: React.FC<RaceHUDProps> = ({
 
             {result.passed && stage.id < 30 ? (
               <Pressable style={styles.modalPrimaryBtn} onPress={onNextStage}>
-                <Text style={styles.modalBtnText}>NEXT STAGE ▶</Text>
+                <Text style={styles.modalBtnText}>{t.nextStage} ▶</Text>
               </Pressable>
             ) : null}
             <Pressable style={styles.modalSecondaryBtn} onPress={onRetry}>
-              <Text style={styles.modalBtnText}>RETRY STAGE</Text>
+              <Text style={styles.modalBtnText}>{t.retryStage}</Text>
             </Pressable>
             <Pressable style={styles.modalSecondaryBtn} onPress={onExitMenu}>
-              <Text style={styles.modalBtnText}>MAIN MENU</Text>
+              <Text style={styles.modalBtnText}>{t.mainMenu}</Text>
             </Pressable>
           </View>
         </View>

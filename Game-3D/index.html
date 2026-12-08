@@ -204,7 +204,7 @@
       <div id="menu-overlay" class="overlay-backdrop hidden">
         <div class="menu-card">
           <div class="menu-top-row">
-            <div class="brand-badge">NO LIMITS • PURE ADRENALINE • 30 STAGES</div>
+            <div id="lbl-brand-badge" class="brand-badge">NO LIMITS • PURE ADRENALINE • 30 STAGES</div>
             <div class="menu-top-actions">
               <button id="btn-menu-mute" class="mini-icon-btn" title="Toggle Sound">🔊</button>
               <button id="btn-menu-settings" class="mini-icon-btn" title="Settings">⚙</button>
@@ -214,19 +214,19 @@
             </div>
           </div>
           <h1 class="game-title">APEX <span>VELOCITY</span></h1>
-          <p class="game-subtitle">Own the asphalt, outgun the Dracula Bosses, and conquer 30 relentless circuits across 7 extreme worlds.</p>
+          <p id="lbl-subtitle" class="game-subtitle">Own the asphalt, outgun the Dracula Bosses, and conquer 30 relentless circuits across 7 extreme worlds.</p>
 
           <div class="menu-section">
             <div id="lbl-difficulty" class="section-label">DIFFICULTY</div>
             <div id="difficulty-selector" class="diff-grid">
-              <button class="diff-opt" data-diff="easy">EASY</button>
-              <button class="diff-opt active" data-diff="normal">NORMAL</button>
-              <button class="diff-opt" data-diff="hard">HARD</button>
+              <button id="diff-easy" class="diff-opt" data-diff="easy">EASY</button>
+              <button id="diff-normal" class="diff-opt active" data-diff="normal">NORMAL</button>
+              <button id="diff-hard" class="diff-opt" data-diff="hard">HARD</button>
             </div>
           </div>
 
           <div class="menu-section">
-            <div class="section-label">SELECT LIVERY</div>
+            <div id="lbl-livery" class="section-label">SELECT LIVERY</div>
             <div id="livery-selector" class="livery-grid"></div>
           </div>
 
@@ -236,8 +236,8 @@
               <span id="armory-credits" class="credits-badge mono">250 CR</span>
             </div>
             <div class="armory-tabs">
-              <button class="armory-tab active" data-tab="guns">GUNS (UNLIMITED)</button>
-              <button class="armory-tab" data-tab="bombs">BOMBS (LIMITED)</button>
+              <button id="tab-guns" class="armory-tab active" data-tab="guns">GUNS (UNLIMITED)</button>
+              <button id="tab-bombs" class="armory-tab" data-tab="bombs">BOMBS (LIMITED)</button>
             </div>
             <div id="weapon-shop-list" class="weapon-shop-list"></div>
           </div>
@@ -263,7 +263,7 @@
           </div>
 
           <div class="settings-sound-row">
-            <span class="section-label" style="margin:0;">GAME AUDIO</span>
+            <span id="lbl-game-audio" class="section-label" style="margin:0;">GAME AUDIO</span>
             <button id="btn-settings-sound" class="sound-toggle-btn">🔊 SOUND ON</button>
           </div>
 
@@ -318,7 +318,7 @@
       <!-- Pause Modal -->
       <div id="pause-overlay" class="overlay-backdrop hidden">
         <div class="modal-card">
-          <h2>RACE PAUSED</h2>
+          <h2 id="lbl-paused">RACE PAUSED</h2>
           <div class="modal-actions">
             <button id="btn-resume" class="primary-btn">RESUME RACE</button>
             <button id="btn-restart-pause" class="secondary-btn">RESTART STAGE</button>

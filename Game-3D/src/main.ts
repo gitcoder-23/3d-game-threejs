@@ -125,10 +125,29 @@ const renderLanguages = (): void => {
 
 const applyTranslations = (): void => {
   const t = getTranslations(game.language);
+  document.getElementById('lbl-brand-badge')!.textContent = t.brandBadge;
+  document.getElementById('lbl-subtitle')!.textContent = t.subtitle;
   document.getElementById('lbl-difficulty')!.textContent = t.difficulty;
-  document.getElementById('lbl-weapon-shop')!.innerHTML = `${t.weaponShop} <span class="boss-hint-tag">• For Boss level</span>`;
+  document.getElementById('diff-easy')!.textContent = t.easy;
+  document.getElementById('diff-normal')!.textContent = t.normal;
+  document.getElementById('diff-hard')!.textContent = t.hard;
+  document.getElementById('lbl-livery')!.textContent = t.livery;
+  document.getElementById('lbl-weapon-shop')!.innerHTML = `${t.weaponShop} <span class="boss-hint-tag">• ${t.forBossLevel}</span>`;
+  document.getElementById('tab-guns')!.textContent = t.gunsTab;
+  document.getElementById('tab-bombs')!.textContent = t.bombsTab;
   document.getElementById('lbl-stage-select')!.textContent = t.stageSelect;
   document.getElementById('lbl-settings-title')!.textContent = t.settings;
+  document.getElementById('lbl-game-audio')!.textContent = t.gameAudio;
+  document.getElementById('stab-lang')!.textContent = `🌐 ${t.languageTitle} (20)`;
+  document.getElementById('stab-dev')!.textContent = `👨‍💻 ${t.developerInfo}`;
+  document.getElementById('lbl-paused')!.textContent = t.paused;
+  document.getElementById('btn-resume')!.textContent = t.resume;
+  document.getElementById('btn-restart-pause')!.textContent = t.restart;
+  document.getElementById('btn-quit-pause')!.textContent = t.mainMenu;
+  document.getElementById('btn-next-stage')!.textContent = `${t.nextStage} ▶`;
+  document.getElementById('btn-race-again')!.textContent = t.retryStage;
+  document.getElementById('btn-results-menu')!.textContent = t.mainMenu;
+  syncSoundButtons();
   refreshStageUI(game.currentStage.id);
 };
 
@@ -158,9 +177,10 @@ document.getElementById('btn-close-settings')!.addEventListener('click', () => {
 
 const syncSoundButtons = (): void => {
   const muted = game.isMuted;
+  const t = getTranslations(game.language);
   document.getElementById('btn-menu-mute')!.textContent = muted ? '🔇' : '🔊';
   const sBtn = document.getElementById('btn-settings-sound')!;
-  sBtn.textContent = muted ? '🔇 SOUND OFF' : '🔊 SOUND ON';
+  sBtn.textContent = muted ? `🔇 ${t.soundOff}` : `🔊 ${t.soundOn}`;
   sBtn.classList.toggle('muted', muted);
 };
 
@@ -178,7 +198,7 @@ const refreshStageUI = (selectedId: number): void => {
     ? `Stage ${stage.id} • BOSS: ${stage.bossName} (${biome.name})`
     : `Stage ${stage.id} • ${stage.name} (${biome.name})`;
   startBtn.textContent = stage.isBoss
-    ? `CHALLENGE BOSS (STAGE ${stage.id})`
+    ? `${t.challengeBoss} (${stage.id})`
     : `${t.startStage} ${stage.id}`;
 
   document.querySelectorAll<HTMLButtonElement>('.stage-btn').forEach((btn) => {

@@ -3,7 +3,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { CarLivery, ControlMode, Difficulty, StageConfig, UserProfile } from '../types/game';
-import { BIOMES, CAR_LIVERIES, DIFFICULTY_CONFIG, STAGES } from '../config/stages';
+import { BIOMES, CAR_LIVERIES, STAGES } from '../config/stages';
 import { BOMB_CATALOG, GUN_CATALOG } from '../config/weapons';
 import { getTranslations } from '../config/i18n';
 
@@ -69,7 +69,7 @@ export const MenuModal: React.FC<MenuModalProps> = ({
         {/* Header & Driver Bar */}
         <View style={styles.topRow}>
           <View style={styles.badge}>
-            <Text style={styles.badgeText}>NO LIMITS • PURE ADRENALINE • 30 STAGES</Text>
+            <Text style={styles.badgeText}>{t.brandBadge}</Text>
           </View>
           <View style={styles.topActions}>
             <Pressable style={styles.settingsBtn} onPress={onToggleMute} accessibilityLabel="Toggle Sound">
@@ -92,9 +92,7 @@ export const MenuModal: React.FC<MenuModalProps> = ({
         <Text style={styles.title}>
           APEX <Text style={styles.titleAccent}>VELOCITY</Text>
         </Text>
-        <Text style={styles.subtitle}>
-          Own the asphalt, outgun the Dracula Bosses, and conquer 30 relentless circuits across 7 extreme worlds.
-        </Text>
+        <Text style={styles.subtitle}>{t.subtitle}</Text>
 
         {/* Difficulty & Control Mode */}
         <Text style={styles.sectionLabel}>{t.difficulty}</Text>
@@ -106,7 +104,7 @@ export const MenuModal: React.FC<MenuModalProps> = ({
               onPress={() => onSelectDifficulty(d)}
             >
               <Text style={[styles.diffText, difficulty === d && styles.diffTextActive]}>
-                {DIFFICULTY_CONFIG[d].label}
+                {d === 'easy' ? t.easy : d === 'normal' ? t.normal : t.hard}
               </Text>
             </Pressable>
           ))}
@@ -119,7 +117,7 @@ export const MenuModal: React.FC<MenuModalProps> = ({
             onPress={() => onSelectControlMode('sensor')}
           >
             <Text style={[styles.diffText, controlMode === 'sensor' && styles.diffTextActive]}>
-              📱 SENSOR (TILT)
+              📱 {t.sensorTilt}
             </Text>
           </Pressable>
           <Pressable
@@ -127,7 +125,7 @@ export const MenuModal: React.FC<MenuModalProps> = ({
             onPress={() => onSelectControlMode('manual')}
           >
             <Text style={[styles.diffText, controlMode === 'manual' && styles.diffTextActive]}>
-              🎮 MANUAL (KEYS)
+              🎮 {t.manualKeys}
             </Text>
           </Pressable>
         </View>
@@ -151,7 +149,7 @@ export const MenuModal: React.FC<MenuModalProps> = ({
         {/* Weapon Shop & Armory */}
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionLabel}>
-            {t.weaponShop} <Text style={styles.bossHint}>• For Boss level</Text>
+            {t.weaponShop} <Text style={styles.bossHint}>• {t.forBossLevel}</Text>
           </Text>
           <View style={styles.creditsPill}>
             <Text style={styles.creditsText}>🪙 {credits} CR</Text>
@@ -164,7 +162,7 @@ export const MenuModal: React.FC<MenuModalProps> = ({
             onPress={() => setShopTab('guns')}
           >
             <Text style={[styles.tabText, shopTab === 'guns' && styles.tabTextActive]}>
-              GUNS (UNLIMITED)
+              {t.gunsTab}
             </Text>
           </Pressable>
           <Pressable
@@ -172,7 +170,7 @@ export const MenuModal: React.FC<MenuModalProps> = ({
             onPress={() => setShopTab('bombs')}
           >
             <Text style={[styles.tabText, shopTab === 'bombs' && styles.tabTextActive]}>
-              BOMBS (LIMITED)
+              {t.bombsTab}
             </Text>
           </Pressable>
         </View>
@@ -282,7 +280,7 @@ export const MenuModal: React.FC<MenuModalProps> = ({
           >
             <Text style={styles.startText}>
               {selectedStage.isBoss
-                ? `CHALLENGE DRACULA ${selectedStage.bossName} (S${selectedStage.id})`
+                ? `${t.challengeBoss} (S${selectedStage.id})`
                 : `${t.startStage} ${selectedStage.id}`}
             </Text>
           </LinearGradient>

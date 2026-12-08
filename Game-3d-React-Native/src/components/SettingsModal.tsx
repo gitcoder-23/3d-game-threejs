@@ -80,7 +80,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
           {/* Driving Mode & Sound Switcher */}
           <View style={styles.modeSection}>
-            <Text style={styles.subHeading}>{t.steering} &amp; AUDIO</Text>
+            <Text style={styles.subHeading}>{t.steering} &amp; {t.gameAudio}</Text>
             <View style={styles.tabRow}>
               <Pressable
                 style={[styles.tabBtn, controlMode === 'sensor' && styles.tabBtnActive]}
@@ -88,7 +88,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               >
                 <Ionicons name="phone-landscape-outline" size={15} color={controlMode === 'sensor' ? '#fff' : '#94a3b8'} />
                 <Text style={[styles.tabText, controlMode === 'sensor' && styles.tabTextActive]}>
-                  SENSOR (TILT)
+                  {t.sensorTilt}
                 </Text>
               </Pressable>
               <Pressable
@@ -97,7 +97,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               >
                 <Ionicons name="game-controller-outline" size={15} color={controlMode === 'manual' ? '#fff' : '#94a3b8'} />
                 <Text style={[styles.tabText, controlMode === 'manual' && styles.tabTextActive]}>
-                  MANUAL (◀ ▶)
+                  {t.manualKeys}
                 </Text>
               </Pressable>
               <Pressable
@@ -110,7 +110,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   color={muted ? '#fda4af' : '#86efac'}
                 />
                 <Text style={[styles.tabText, !muted && { color: '#86efac' }]}>
-                  {muted ? 'SOUND OFF' : 'SOUND ON'}
+                  {muted ? t.soundOff : t.soundOn}
                 </Text>
               </Pressable>
             </View>
