@@ -93,7 +93,18 @@ document.getElementById('btn-auth-submit')!.addEventListener('click', () => {
   showMenuForUser(res.user);
 });
 
+const logoutOverlay = document.getElementById('logout-overlay')!;
+
 document.getElementById('btn-logout')!.addEventListener('click', () => {
+  logoutOverlay.classList.remove('hidden');
+});
+
+document.getElementById('btn-logout-cancel')!.addEventListener('click', () => {
+  logoutOverlay.classList.add('hidden');
+});
+
+document.getElementById('btn-logout-confirm')!.addEventListener('click', () => {
+  logoutOverlay.classList.add('hidden');
   logoutWebUser();
   menuOverlay.classList.add('hidden');
   authOverlay.classList.remove('hidden');

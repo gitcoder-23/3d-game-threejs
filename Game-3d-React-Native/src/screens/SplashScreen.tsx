@@ -92,6 +92,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
         <View style={styles.carCircle}>
           <Ionicons name="car-sport" size={62} color="#38bdf8" />
         </View>
+        <View style={styles.speedDotTrail} />
       </Animated.View>
 
       {/* Title Reveal */}
@@ -163,6 +164,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#f97316',
     marginRight: -16,
     opacity: 0.85,
+  },
+  speedDotTrail: {
+    width: 18,
+    height: 4,
+    borderRadius: 99,
+    backgroundColor: '#38bdf8',
+    marginLeft: 6,
   },
   carCircle: {
     width: 112,

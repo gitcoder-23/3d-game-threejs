@@ -1,6 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
+  Easing,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -36,6 +37,41 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
   const [submitting, setSubmitting] = useState(false);
 
   const shakeX = useRef(new Animated.Value(0)).current;
+  const raceLoop = useRef(new Animated.Value(0)).current;
+  const carRev = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.timing(raceLoop, {
+        toValue: 1,
+        duration: 1200,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      })
+    ).start();
+
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(carRev, { toValue: 1, duration: 260, useNativeDriver: true }),
+        Animated.timing(carRev, { toValue: 0, duration: 260, useNativeDriver: true }),
+      ])
+    ).start();
+  }, [carRev, raceLoop]);
+
+  const streakTranslate = raceLoop.interpolate({
+    inputRange: [0, 1],
+    outputRange: [450, -450],
+  });
+
+  const carScale = carRev.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 1.09],
+  });
+
+  const carBounceY = carRev.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, -3],
+  });
 
   const triggerShake = (): void => {
     Animated.sequence([
@@ -81,7 +117,30 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
   };
 
   return (
-    <LinearGradient colors={['#050914', '#0f172a', '#1e1b4b']} style={styles.gradient}>
+    <LinearGradient colors={['#050914', '#0c1a38', '#2a0a2e']} style={styles.gradient}>
+      {/* Animated Car Racing Vibe Background */}
+      <View style={styles.raceBg} pointerEvents="none">
+        {[0, 1, 2, 3, 4].map((idx) => (
+          <Animated.View
+            key={idx}
+            style={[
+              styles.raceStreak,
+              {
+                top: 40 + idx * 72,
+                width: 110 + idx * 28,
+                backgroundColor: idx % 2 === 0 ? '#38bdf8' : '#f43f5e',
+                transform: [{ translateX: streakTranslate }],
+              },
+            ]}
+          />
+        ))}
+        <Animated.View
+          style={[styles.bgCarGhost, { transform: [{ translateX: streakTranslate }] }]}
+        >
+          <Ionicons name="car-sport" size={96} color="rgba(56, 189, 248, 0.12)" />
+        </Animated.View>
+      </View>
+
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.flex}
@@ -89,9 +148,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <Animated.View style={[styles.card, { transform: [{ translateX: shakeX }] }]}>
             <View style={styles.header}>
-              <View style={styles.iconRing}>
-                <Ionicons name="car-sport" size={32} color="#38bdf8" />
-              </View>
+              <Animated.View
+                style={[
+                  styles.iconRing,
+                  { transform: [{ scale: carScale }, { translateY: carBounceY }] },
+                ]}
+              >
+                <Ionicons name="car-sport" size={34} color="#38bdf8" />
+              </Animated.View>
               <Text style={styles.title}>
                 APEX <Text style={styles.titleAccent}>VELOCITY</Text>
               </Text>
@@ -249,7 +313,19 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
 };
 
 const styles = StyleSheet.create({
-  gradient: { flex: 1 },
+  gradient: { flex: 1, overflow: 'hidden' },
+  raceBg: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
+  raceStreak: {
+    position: 'absolute',
+    height: 3,
+    borderRadius: 99,
+    opacity: 0.45,
+  },
+  bgCarGhost: {
+    position: 'absolute',
+    bottom: 24,
+    left: '40%',
+  },
   flex: { flex: 1 },
   scroll: {
     flexGrow: 1,

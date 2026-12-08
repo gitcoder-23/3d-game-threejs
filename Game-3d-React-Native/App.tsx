@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as ScreenOrientation from 'expo-screen-orientation';
@@ -64,6 +64,7 @@ export default function App(): React.ReactElement {
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
   const [language, setLanguage] = useState('en');
   const [showSettings, setShowSettings] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [controlMode, setControlMode] = useState<ControlMode>('sensor');
   const [livery, setLivery] = useState(CAR_LIVERIES[0]);
   const [stage, setStage] = useState<StageConfig>(STAGES[0]);
@@ -269,11 +270,7 @@ export default function App(): React.ReactElement {
                   setPaused(false);
                   setRoute('RACE');
                 }}
-                onLogout={async () => {
-                  await logoutUser();
-                  setUser(null);
-                  setRoute('AUTH');
-                }}
+                onLogout={() => setShowLogoutConfirm(true)}
               />
             ) : null}
 
@@ -317,6 +314,32 @@ export default function App(): React.ReactElement {
               />
             ) : null}
 
+            {route === 'MENU' && showLogoutConfirm ? (
+              <View style={styles.logoutBackdrop}>
+                <View style={styles.logoutCard}>
+                  <Text style={styles.logoutBadge}>DRIVER SESSION</Text>
+                  <Text style={styles.logoutTitle}>Do you want to logout?</Text>
+                  <Text style={styles.logoutSub}>You will return to the Driver License login screen.</Text>
+                  <View style={styles.logoutActions}>
+                    <Pressable style={styles.logoutCancelBtn} onPress={() => setShowLogoutConfirm(false)}>
+                      <Text style={styles.logoutBtnText}>CANCEL</Text>
+                    </Pressable>
+                    <Pressable
+                      style={styles.logoutConfirmBtn}
+                      onPress={async () => {
+                        setShowLogoutConfirm(false);
+                        await logoutUser();
+                        setUser(null);
+                        setRoute('AUTH');
+                      }}
+                    >
+                      <Text style={styles.logoutBtnText}>LOGOUT</Text>
+                    </Pressable>
+                  </View>
+                </View>
+              </View>
+            ) : null}
+
             {(route === 'MENU' || route === 'RACE') && showSettings ? (
               <SettingsModal
                 language={language}
@@ -337,4 +360,41 @@ export default function App(): React.ReactElement {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#050914' },
+  logoutBackdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(5, 9, 20, 0.82)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 20,
+    zIndex: 50,
+  },
+  logoutCard: {
+    width: '100%',
+    maxWidth: 360,
+    backgroundColor: 'rgba(10, 15, 28, 0.96)',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
+    padding: 22,
+    alignItems: 'center',
+  },
+  logoutBadge: { color: '#38bdf8', fontSize: 10, fontWeight: '800', letterSpacing: 1.2, marginBottom: 8 },
+  logoutTitle: { color: '#f8fafc', fontSize: 20, fontWeight: '900', textAlign: 'center', marginBottom: 6 },
+  logoutSub: { color: '#94a3b8', fontSize: 12, textAlign: 'center', marginBottom: 18 },
+  logoutActions: { flexDirection: 'row', gap: 10, width: '100%' },
+  logoutCancelBtn: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 11,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    alignItems: 'center',
+  },
+  logoutConfirmBtn: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 11,
+    backgroundColor: '#e11d48',
+    alignItems: 'center',
+  },
+  logoutBtnText: { color: '#fff', fontSize: 12.5, fontWeight: '800', letterSpacing: 0.6 },
 });

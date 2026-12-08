@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>APEX VELOCITY — 30-Stage Grand Prix</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
     <link rel="stylesheet" href="/src/styles/main.css" />
   </head>
   <body>
@@ -160,9 +162,17 @@
         </div>
       </div>
 
-      <!-- Auth Overlay (Login / Register with Required Validation & Eye Toggle) -->
+      <!-- Auth Overlay (Login / Register with Animated Car Race Vibe) -->
       <div id="auth-overlay" class="overlay-backdrop auth-backdrop">
+        <div class="auth-race-bg" aria-hidden="true">
+          <div class="race-streak s1"></div>
+          <div class="race-streak s2"></div>
+          <div class="race-streak s3"></div>
+          <div class="race-streak s4"></div>
+          <div class="race-road-lines"></div>
+        </div>
         <div id="auth-card" class="menu-card auth-card">
+          <div class="auth-car-emblem" aria-hidden="true">🏎️</div>
           <div class="brand-badge">DRIVER LICENSE • AUTHENTICATION</div>
           <h1 class="game-title">APEX <span>VELOCITY</span></h1>
           <div class="developer-credit">Developed by - <span>Prince</span></div>
@@ -311,6 +321,19 @@
               <div class="cert-item">🎓 <strong>Great Learning</strong> — Artificial Intelligence Certificate <span class="cert-badge">VERIFIED</span></div>
               <div class="cert-item claude">✨ <strong>Anthropic Claude</strong> — Claude AI Certification <span class="cert-badge claude">AI CERT</span></div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Logout Confirmation Modal -->
+      <div id="logout-overlay" class="overlay-backdrop hidden">
+        <div class="modal-card logout-modal-card">
+          <div class="brand-badge">DRIVER SESSION</div>
+          <h2>Do you want to logout?</h2>
+          <p class="game-subtitle" style="margin-bottom:18px;">You will return to the Driver License login screen.</p>
+          <div class="logout-modal-actions">
+            <button id="btn-logout-cancel" class="secondary-btn">CANCEL</button>
+            <button id="btn-logout-confirm" class="danger-btn">LOGOUT</button>
           </div>
         </div>
       </div>
