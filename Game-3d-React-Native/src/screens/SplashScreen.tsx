@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Image, Platform, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
 
 interface SplashScreenProps {
   onFinish: () => void;
@@ -90,7 +89,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
       >
         <View style={styles.nitroTrail} />
         <View style={styles.carCircle}>
-          <Ionicons name="car-sport" size={62} color="#38bdf8" />
+          <Image source={require('../../assets/icon.png')} style={styles.carIconImg} />
         </View>
         <View style={styles.speedDotTrail} />
       </Animated.View>
@@ -181,6 +180,12 @@ const styles = StyleSheet.create({
     borderColor: '#38bdf8',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  carIconImg: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
   },
   titleWrap: {
     alignItems: 'center',

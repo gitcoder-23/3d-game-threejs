@@ -1021,17 +1021,23 @@ kbd {
 }
 
 .auth-car-emblem {
-  width: 58px;
-  height: 58px;
+  width: 68px;
+  height: 68px;
   margin: 0 auto 10px;
   border-radius: 50%;
   background: rgba(56, 189, 248, 0.14);
   border: 2px solid #38bdf8;
   box-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
+  overflow: hidden;
   display: grid;
   place-items: center;
-  font-size: 1.8rem;
   animation: carRevPulse 0.65s ease-in-out infinite alternate;
+}
+
+.auth-car-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 @keyframes carRevPulse {

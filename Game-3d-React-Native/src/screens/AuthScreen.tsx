@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -154,7 +155,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onAuthenticated }) => {
                   { transform: [{ scale: carScale }, { translateY: carBounceY }] },
                 ]}
               >
-                <Ionicons name="car-sport" size={34} color="#38bdf8" />
+                <Image
+                  source={require('../../assets/icon.png')}
+                  style={styles.carIconImg}
+                />
               </Animated.View>
               <Text style={styles.title}>
                 APEX <Text style={styles.titleAccent}>VELOCITY</Text>
@@ -344,15 +348,21 @@ const styles = StyleSheet.create({
   },
   header: { alignItems: 'center', marginBottom: 18 },
   iconRing: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 68,
+    height: 68,
+    borderRadius: 34,
     backgroundColor: 'rgba(56, 189, 248, 0.14)',
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: '#38bdf8',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
     marginBottom: 10,
+  },
+  carIconImg: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
   },
   title: { fontSize: 26, fontWeight: '900', color: '#f8fafc' },
   titleAccent: { color: '#38bdf8' },

@@ -1,37 +1,99 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#050914" />
-      <stop offset="55%" stop-color="#0f172a" />
-      <stop offset="100%" stop-color="#1e1b4b" />
+    <radialGradient id="skyGlow" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#1e1b4b" />
+      <stop offset="55%" stop-color="#090d1f" />
+      <stop offset="100%" stop-color="#03060f" />
+    </radialGradient>
+    <linearGradient id="asphalt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#020617" />
     </linearGradient>
-    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#f43f5e" />
-      <stop offset="50%" stop-color="#f59e0b" />
-      <stop offset="100%" stop-color="#38bdf8" />
+    <linearGradient id="hoodPaint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff3b5c" />
+      <stop offset="45%" stop-color="#e11d48" />
+      <stop offset="100%" stop-color="#6b0724" />
     </linearGradient>
-    <linearGradient id="carBody" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="roofPaint" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#fb7185" />
-      <stop offset="50%" stop-color="#e11d48" />
-      <stop offset="100%" stop-color="#881337" />
+      <stop offset="100%" stop-color="#9f1239" />
     </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55" />
+      <stop offset="40%" stop-color="#090d16" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+    <linearGradient id="streakCyan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="streakFire" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0" />
+      <stop offset="60%" stop-color="#facc15" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#f43f5e" stop-opacity="0" />
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)" />
-  <circle cx="256" cy="256" r="196" fill="none" stroke="url(#neon)" stroke-width="10" opacity="0.85" />
-  <path d="M56 320 L190 320" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" opacity="0.7" />
-  <path d="M40 278 L160 278" stroke="#f97316" stroke-width="8" stroke-linecap="round" opacity="0.8" />
-  <path d="M90 360 L210 360" stroke="#facc15" stroke-width="7" stroke-linecap="round" opacity="0.65" />
-  <!-- Sleek Hypercar Silhouette -->
-  <path d="M126 300 L152 246 L216 206 L316 206 L372 248 L412 268 L412 308 L126 308 Z" fill="url(#carBody)" />
-  <path d="M188 248 L224 216 L308 216 L346 248 Z" fill="#090d16" />
-  <!-- Rear GT Wing -->
-  <path d="M118 226 L160 226 L154 242 L128 242 Z" fill="#38bdf8" />
-  <!-- Glowing Headlight & Taillight -->
-  <ellipse cx="386" cy="276" rx="18" ry="7" fill="#e0f2fe" />
-  <rect x="124" y="272" width="22" height="8" rx="4" fill="#ff0033" />
-  <!-- Wheels -->
-  <circle cx="188" cy="312" r="38" fill="#0f172a" stroke="#cbd5e1" stroke-width="8" />
-  <circle cx="188" cy="312" r="14" fill="#38bdf8" />
-  <circle cx="348" cy="312" r="38" fill="#0f172a" stroke="#cbd5e1" stroke-width="8" />
-  <circle cx="348" cy="312" r="14" fill="#38bdf8" />
+
+  <!-- App Icon Frame -->
+  <rect width="512" height="512" rx="108" fill="url(#skyGlow)" />
+
+  <!-- Wet Night Asphalt Horizon -->
+  <path d="M0 300 L512 300 L512 512 L0 512 Z" fill="url(#asphalt)" />
+  <ellipse cx="256" cy="395" rx="210" ry="38" fill="#e11d48" opacity="0.22" filter="url(#glow)" />
+  <ellipse cx="256" cy="395" rx="160" ry="22" fill="#38bdf8" opacity="0.24" filter="url(#glow)" />
+
+  <!-- Dynamic Asphalt Speed Streaks -->
+  <rect x="-20" y="130" width="240" height="6" rx="3" fill="url(#streakCyan)" transform="rotate(-14 100 130)" />
+  <rect x="300" y="110" width="230" height="5" rx="3" fill="url(#streakFire)" transform="rotate(14 400 110)" />
+  <rect x="-10" y="210" width="180" height="4" rx="2" fill="url(#streakFire)" transform="rotate(-10 80 210)" />
+  <rect x="340" y="210" width="190" height="4" rx="2" fill="url(#streakCyan)" transform="rotate(10 430 210)" />
+
+  <!-- Rear GT Wing (Aggressive Silhouette) -->
+  <path d="M122 184 L390 184 L374 206 L138 206 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+  <path d="M116 176 L132 216 L146 216 L130 176 Z" fill="#e11d48" />
+  <path d="M396 176 L380 216 L366 216 L382 176 Z" fill="#e11d48" />
+
+  <!-- Sculpted Supercar Roof & Windshield -->
+  <path d="M168 204 L204 156 L308 156 L344 204 Z" fill="url(#roofPaint)" />
+  <path d="M178 206 L208 164 L304 164 L334 206 Z" fill="url(#glass)" />
+  <!-- Roof Scoop -->
+  <path d="M238 156 L246 144 L266 144 L274 156 Z" fill="#0f172a" />
+
+  <!-- Widebody Front Haunches & Hood (Low-Angle Front Perspective) -->
+  <path d="M78 274 L112 222 L176 202 L336 202 L400 222 L434 274 L424 334 L88 334 Z" fill="url(#hoodPaint)" />
+  <!-- Hood Racing Vents & Center Spine -->
+  <path d="M196 206 L224 278 L288 278 L316 206 Z" fill="#9f1239" opacity="0.55" />
+  <path d="M251 202 L261 202 L265 298 L247 298 Z" fill="#38bdf8" opacity="0.85" />
+
+  <!-- Front Carbon Grille & Aggressive Splitter -->
+  <path d="M138 286 L374 286 L392 330 L120 330 Z" fill="#090d16" />
+  <path d="M68 326 L444 326 L432 346 L80 346 Z" fill="#020617" stroke="#38bdf8" stroke-width="2.5" />
+
+  <!-- Blazing Cyan LED Headlight Blades -->
+  <path d="M96 266 L166 254 L152 276 L92 278 Z" fill="#e0f2fe" filter="url(#glow)" />
+  <path d="M416 266 L346 254 L360 276 L420 278 Z" fill="#e0f2fe" filter="url(#glow)" />
+  <path d="M98 268 L160 258" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
+  <path d="M414 268 L352 258" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
+
+  <!-- Wide Front Tires -->
+  <rect x="74" y="314" width="52" height="58" rx="14" fill="#090d16" stroke="#334155" stroke-width="3" />
+  <rect x="386" y="314" width="52" height="58" rx="14" fill="#090d16" stroke="#334155" stroke-width="3" />
+
+  <!-- Flying Golden Drift Sparks -->
+  <g fill="#facc15" filter="url(#glow)">
+    <circle cx="88" cy="364" r="4" />
+    <circle cx="66" cy="348" r="3" />
+    <circle cx="104" cy="382" r="2.5" />
+    <circle cx="424" cy="364" r="4" />
+    <circle cx="446" cy="346" r="3" />
+    <circle cx="408" cy="384" r="2.5" />
+  </g>
 </svg>

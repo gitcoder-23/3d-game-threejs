@@ -172,7 +172,9 @@
           <div class="race-road-lines"></div>
         </div>
         <div id="auth-card" class="menu-card auth-card">
-          <div class="auth-car-emblem" aria-hidden="true">🏎️</div>
+          <div class="auth-car-emblem" aria-hidden="true">
+            <img src="/favicon.svg" alt="Apex Velocity Supercar" class="auth-car-img" />
+          </div>
           <div class="brand-badge">DRIVER LICENSE • AUTHENTICATION</div>
           <h1 class="game-title">APEX <span>VELOCITY</span></h1>
           <div class="developer-credit">Developed by - <span>Prince</span></div>
@@ -321,6 +323,19 @@
               <div class="cert-item">🎓 <strong>Great Learning</strong> — Artificial Intelligence Certificate <span class="cert-badge">VERIFIED</span></div>
               <div class="cert-item claude">✨ <strong>Anthropic Claude</strong> — Claude AI Certification <span class="cert-badge claude">AI CERT</span></div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Logout Confirmation Modal -->
+      <div id="logout-overlay" class="overlay-backdrop hidden">
+        <div class="modal-card logout-modal-card">
+          <div class="brand-badge">DRIVER SESSION</div>
+          <h2>Do you want to logout?</h2>
+          <p class="game-subtitle" style="margin-bottom:18px;">You will return to the Driver License login screen.</p>
+          <div class="logout-modal-actions">
+            <button id="btn-logout-cancel" class="secondary-btn">CANCEL</button>
+            <button id="btn-logout-confirm" class="danger-btn">LOGOUT</button>
           </div>
         </div>
       </div>
