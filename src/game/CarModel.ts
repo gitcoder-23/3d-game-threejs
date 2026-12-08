@@ -5,6 +5,7 @@ export interface CarModel {
   bodyGroup: THREE.Group;
   setLivery: (primaryColor: number, accentColor: number, caliperColor?: number) => void;
   setBossGlow: (enabled: boolean, colorHex?: number) => void;
+  setDraculaMode: (enabled: boolean) => void;
   animate: (
     dt: number,
     speed: number,
@@ -242,6 +243,72 @@ export function createCarModel(
   underglowMesh.visible = false;
   root.add(underglowMesh);
 
+  // 7B. Dracula / Vampire Boss Kit (Fangs, Bat Wings, Demon Eyes, Twin Cannons)
+  const draculaGroup = new THREE.Group();
+  draculaGroup.visible = false;
+  bodyGroup.add(draculaGroup);
+
+  const fangMat = new THREE.MeshStandardMaterial({
+    color: 0xf8fafc,
+    emissive: 0x991b1b,
+    emissiveIntensity: 0.35,
+    metalness: 0.4,
+    roughness: 0.2,
+  });
+  const demonRedMat = new THREE.MeshStandardMaterial({
+    color: 0xff0033,
+    emissive: 0xff0022,
+    emissiveIntensity: 4.0,
+  });
+
+  // Twin sharp Vampire Fangs jutting from front grille
+  const fangGeo = new THREE.ConeGeometry(0.11, 0.68, 8);
+  for (const side of [-1, 1]) {
+    const fang = new THREE.Mesh(fangGeo, fangMat);
+    fang.rotation.x = -Math.PI / 2 - 0.12;
+    fang.position.set(side * 0.48, 0.32, -2.35);
+    draculaGroup.add(fang);
+
+    // Inner smaller fangs
+    const smallFang = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.38, 6), fangMat);
+    smallFang.rotation.x = -Math.PI / 2;
+    smallFang.position.set(side * 0.22, 0.3, -2.26);
+    draculaGroup.add(smallFang);
+
+    // Glowing Blood-Red Demon Eyes
+    const demonEye = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.11, 0.16), demonRedMat);
+    demonEye.position.set(side * 0.66, 0.56, -2.16);
+    demonEye.rotation.y = side * -0.22;
+    demonEye.rotation.z = side * 0.14;
+    draculaGroup.add(demonEye);
+
+    // Jagged Gothic Bat-Wing Side Fins
+    const batWing = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.45, 4), carbonMaterial);
+    batWing.rotation.z = side * -1.15;
+    batWing.rotation.x = -0.3;
+    batWing.position.set(side * 1.28, 1.38, 1.88);
+    draculaGroup.add(batWing);
+
+    // Roof-mounted Twin Vampire Gatling Cannons
+    const cannon = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.07, 0.09, 1.15, 10),
+      carbonMaterial
+    );
+    cannon.rotation.x = Math.PI / 2;
+    cannon.position.set(side * 0.42, 1.28, -0.15);
+    draculaGroup.add(cannon);
+
+    const muzzleGlow = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), demonRedMat);
+    muzzleGlow.position.set(side * 0.42, 1.28, -0.74);
+    draculaGroup.add(muzzleGlow);
+
+    // Side Crimson Horns / Spikes
+    const sideSpike = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.55, 6), demonRedMat);
+    sideSpike.rotation.z = side * -Math.PI / 2;
+    sideSpike.position.set(side * 1.22, 0.48, 0.2);
+    draculaGroup.add(sideSpike);
+  }
+
   // 8. Multi-Spoke Alloy Wheels with Brake Discs & Calipers
   const tireGeo = new THREE.CylinderGeometry(0.39, 0.39, 0.34, 24);
   tireGeo.rotateZ(Math.PI / 2);
@@ -311,6 +378,18 @@ export function createCarModel(
     underglowMat.color.setHex(colorHex);
   };
 
+  const setDraculaMode = (enabled: boolean): void => {
+    draculaGroup.visible = enabled;
+    if (enabled) {
+      bodyMaterial.color.setHex(0x450a0a);
+      bodyMaterial.roughness = 0.28;
+      accentMaterial.color.setHex(0xff0033);
+      accentMaterial.emissive.setHex(0xff0022);
+      accentMaterial.emissiveIntensity = 1.6;
+      setBossGlow(true, 0xdc2626);
+    }
+  };
+
   const animate = (
     dt: number,
     speed: number,
@@ -340,6 +419,7 @@ export function createCarModel(
     bodyGroup,
     setLivery,
     setBossGlow,
+    setDraculaMode,
     animate,
   };
 }

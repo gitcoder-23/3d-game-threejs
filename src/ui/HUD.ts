@@ -11,6 +11,13 @@ export interface HUDUpdatePayload {
   bestLap: number;
   playerCar: CarPhysics;
   allCars: CarPhysics[];
+  isBossStage: boolean;
+  bossName?: string;
+  playerHp: number;
+  playerMaxHp: number;
+  bossHp: number;
+  bossMaxHp: number;
+  bombCooldownRatio: number;
 }
 
 export interface HUD {
@@ -18,6 +25,7 @@ export interface HUD {
   setStageBanner: (stage: StageConfig, biomeName: string) => void;
   setVisible: (visible: boolean) => void;
   showCountdown: (text: string | null) => void;
+  triggerDamageFlash: () => void;
   update: (payload: HUDUpdatePayload) => void;
 }
 
@@ -53,6 +61,12 @@ export function createHUD(track: Track): HUD {
   const countdownOverlayEl = document.getElementById('countdown-overlay')!;
   const countdownTextEl = document.getElementById('countdown-text')!;
   const stageBannerEl = document.getElementById('hud-stage-banner')!;
+  const bossCombatHudEl = document.getElementById('boss-combat-hud')!;
+  const bossNameLabelEl = document.getElementById('boss-name-label')!;
+  const playerHpFillEl = document.getElementById('player-hp-fill')!;
+  const bossHpFillEl = document.getElementById('boss-hp-fill')!;
+  const damageFlashEl = document.getElementById('damage-flash')!;
+  const bombBtnEl = document.getElementById('touch-bomb-btn');
 
   const minimapCanvas = document.getElementById('minimap-canvas') as HTMLCanvasElement;
   const minimapCtx = minimapCanvas.getContext('2d')!;
@@ -91,10 +105,18 @@ export function createHUD(track: Track): HUD {
     y: mapTransform.offsetY + (pos.z - mapTransform.minZ) * mapTransform.scale,
   });
 
+  const triggerDamageFlash = (): void => {
+    damageFlashEl.classList.remove('hidden');
+    damageFlashEl.style.animation = 'none';
+    void damageFlashEl.offsetWidth;
+    damageFlashEl.style.animation = '';
+    setTimeout(() => damageFlashEl.classList.add('hidden'), 240);
+  };
+
   const setStageBanner = (stage: StageConfig, biomeName: string): void => {
     stageBannerEl.classList.toggle('boss-mode', stage.isBoss);
     stageBannerEl.innerHTML = stage.isBoss
-      ? `<span class="boss-tag">BOSS STAGE ${stage.id}/14</span> ${stage.bossName} • ${biomeName}`
+      ? `<span class="boss-tag">DRACULA BOSS ${stage.id}/14</span> ${stage.bossName} • ${biomeName}`
       : `<span>STAGE ${stage.id}/14</span> ${stage.name} • ${biomeName}`;
   };
 
@@ -155,6 +177,13 @@ export function createHUD(track: Track): HUD {
     bestLap,
     playerCar,
     allCars,
+    isBossStage,
+    bossName,
+    playerHp,
+    playerMaxHp,
+    bossHp,
+    bossMaxHp,
+    bombCooldownRatio,
   }: HUDUpdatePayload): void => {
     const suffixes = ['ST', 'ND', 'RD', 'TH'];
     posEl.textContent = String(positionRank);
@@ -188,6 +217,18 @@ export function createHUD(track: Track): HUD {
       driftToastEl.classList.add('hidden');
     }
 
+    // Boss Combat HP Bars
+    bossCombatHudEl.classList.toggle('hidden', !isBossStage);
+    if (isBossStage) {
+      bossNameLabelEl.textContent = `DRACULA ${bossName ?? 'BOSS'}`;
+      playerHpFillEl.style.width = `${Math.max(0, (playerHp / playerMaxHp) * 100)}%`;
+      bossHpFillEl.style.width = `${Math.max(0, (bossHp / bossMaxHp) * 100)}%`;
+    }
+
+    if (bombBtnEl) {
+      bombBtnEl.classList.toggle('cooldown', bombCooldownRatio > 0);
+    }
+
     renderMinimap(allCars, playerCar);
   };
 
@@ -196,6 +237,7 @@ export function createHUD(track: Track): HUD {
     setStageBanner,
     setVisible,
     showCountdown,
+    triggerDamageFlash,
     update,
   };
 }

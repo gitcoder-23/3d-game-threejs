@@ -83,6 +83,12 @@ export interface TrackSample {
   t: number;
 }
 
+export interface WeaponUpgrades {
+  gunLevel: number;
+  bombLevel: number;
+  armorLevel: number;
+}
+
 export interface RaceStats {
   stageId: number;
   isBoss: boolean;

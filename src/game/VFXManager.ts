@@ -17,6 +17,7 @@ export interface VFXManager {
   emitDriftSmoke: (car: CarPhysics) => void;
   emitNitroFlame: (car: CarPhysics) => void;
   emitSparks: (origin: THREE.Vector3) => void;
+  emitExplosion: (origin: THREE.Vector3) => void;
   emitConfetti: (origin: THREE.Vector3) => void;
   update: (dt: number) => void;
 }
@@ -137,6 +138,18 @@ export function createVFXManager(scene: THREE.Scene): VFXManager {
     }
   };
 
+  const emitExplosion = (origin: THREE.Vector3): void => {
+    const colors = [0xff2200, 0xf97316, 0xfacc15, 0xef4444];
+    for (let i = 0; i < 32; i++) {
+      const vel = new THREE.Vector3(
+        (Math.random() - 0.5) * 24,
+        4 + Math.random() * 14,
+        (Math.random() - 0.5) * 24
+      );
+      spawn(origin, vel, colors[i % colors.length], 0.95, 0.55, 1.5, -14);
+    }
+  };
+
   const emitConfetti = (origin: THREE.Vector3): void => {
     const colors = [0xef4444, 0x38bdf8, 0xfacc15, 0x22c55e, 0xa855f7];
     for (let i = 0; i < 36; i++) {
@@ -192,6 +205,7 @@ export function createVFXManager(scene: THREE.Scene): VFXManager {
     emitDriftSmoke,
     emitNitroFlame,
     emitSparks,
+    emitExplosion,
     emitConfetti,
     update,
   };

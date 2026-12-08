@@ -67,6 +67,31 @@ game.eventBus.on('stage:changed', (stageId) => {
   if (typeof stageId === 'number') refreshStageUI(stageId);
 });
 
+// Armory Weapon Upgrades
+const refreshArmoryUI = (): void => {
+  document.getElementById('armory-credits')!.textContent = `${game.credits} CR`;
+  const items: Array<{ key: 'gun' | 'bomb' | 'armor'; lvl: number }> = [
+    { key: 'gun', lvl: game.upgrades.gunLevel },
+    { key: 'bomb', lvl: game.upgrades.bombLevel },
+    { key: 'armor', lvl: game.upgrades.armorLevel },
+  ];
+  for (const item of items) {
+    const btn = document.getElementById(`upg-${item.key}`) as HTMLButtonElement;
+    const cost = game.getUpgradeCost(item.key);
+    document.getElementById(`upg-${item.key}-lvl`)!.textContent = `Lv ${item.lvl}`;
+    document.getElementById(`upg-${item.key}-cost`)!.textContent = cost === 0 ? 'MAX' : `${cost} CR`;
+    btn.disabled = cost === 0 || game.credits < cost;
+  }
+};
+
+(['gun', 'bomb', 'armor'] as const).forEach((key) => {
+  document.getElementById(`upg-${key}`)!.addEventListener('click', () => {
+    game.upgradeWeapon(key);
+  });
+});
+
+game.eventBus.on('upgrades:changed', refreshArmoryUI);
+
 // Menu & Modal Actions
 startBtn.addEventListener('click', () => game.startRace());
 document.getElementById('btn-resume')!.addEventListener('click', () => game.resumeRace());
@@ -90,5 +115,8 @@ game.input.bindTouchButton(document.getElementById('touch-gas-btn'), 'forward');
 game.input.bindTouchButton(document.getElementById('touch-drift-btn'), 'drift');
 game.input.bindTouchButton(document.getElementById('touch-nitro-btn'), 'nitro');
 game.input.bindTouchButton(document.getElementById('touch-super-btn'), 'super');
+game.input.bindTouchButton(document.getElementById('touch-gun-btn'), 'gun');
+game.input.bindTouchButton(document.getElementById('touch-bomb-btn'), 'bomb');
 
 refreshStageUI(1);
+refreshArmoryUI();

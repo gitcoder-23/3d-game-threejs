@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { CarLivery, Difficulty, GameState, StageConfig } from '../types/game';
+import type { CarLivery, Difficulty, GameState, StageConfig, WeaponUpgrades } from '../types/game';
 import { BIOMES, CAR_LIVERIES, DIFFICULTY_CONFIG, STAGES } from '../config/stages';
 import { createEngine } from '../core/Engine';
 import { createEventBus } from '../core/EventBus';
@@ -10,8 +10,11 @@ import { createCarModel } from './CarModel';
 import { createCarPhysics, type CarPhysics } from './CarPhysics';
 import { createAIRacer, type AIRacer } from './AIRacer';
 import { createVFXManager } from './VFXManager';
+import { createWeaponManager } from './WeaponManager';
 import { createCameraController } from './CameraController';
 import { createHUD, formatTime } from '../ui/HUD';
+
+export type UpgradeKey = 'gun' | 'bomb' | 'armor';
 
 export interface GameManager {
   readonly input: InputManager;
@@ -19,6 +22,10 @@ export interface GameManager {
   readonly currentStage: StageConfig;
   readonly difficulty: Difficulty;
   readonly unlockedStageId: number;
+  readonly credits: number;
+  readonly upgrades: WeaponUpgrades;
+  getUpgradeCost: (key: UpgradeKey) => number;
+  upgradeWeapon: (key: UpgradeKey) => boolean;
   setLivery: (livery: CarLivery) => void;
   setDifficulty: (diff: Difficulty) => void;
   selectStage: (stageId: number) => void;
@@ -31,7 +38,8 @@ export interface GameManager {
 
 /**
  * Functional top-level game coordinator managing 14 stages, 7 biomes,
- * Boss duels on every even stage, Easy/Normal/Hard modes, and race state.
+ * Dracula Boss duels with fire/gun weapons, player Gun/Bomb/Armor upgrades,
+ * and Easy/Normal/Hard modes.
  */
 export function createGameManager(container: HTMLElement): GameManager {
   const eventBus = createEventBus();
@@ -40,14 +48,23 @@ export function createGameManager(container: HTMLElement): GameManager {
   const audio = createAudioManager();
   const track = createTrack(engine.scene);
   const vfx = createVFXManager(engine.scene);
+  const weapons = createWeaponManager(engine.scene, vfx, audio);
   const cameraCtrl = createCameraController(engine.camera);
   const hud = createHUD(track);
 
   let state: GameState = 'MENU';
   let difficulty: Difficulty = 'normal';
-  let currentStageIndex = 0; // 0..13 => Stage 1..14
+  let currentStageIndex = 0;
   let unlockedStageId = 1;
   let selectedLivery: CarLivery = CAR_LIVERIES[0];
+
+  // Persistent Credits & Weapon Upgrades (starts with 500 CR for demo)
+  let credits = 500;
+  const upgrades: WeaponUpgrades = {
+    gunLevel: 1,
+    bombLevel: 1,
+    armorLevel: 1,
+  };
 
   let totalLaps = 2;
   let raceTime = 0;
@@ -56,6 +73,36 @@ export function createGameManager(container: HTMLElement): GameManager {
   let topSpeedKmh = 0;
   let countdownTimer = 0;
   let lastCountdownBeat = -1;
+
+  // Combat State
+  let playerMaxHp = 100;
+  let playerHp = 100;
+  let bossMaxHp = 180;
+  let bossHp = 180;
+  let playerGunCooldown = 0;
+  let playerBombCooldown = 0;
+  let bossGunTimer = 1.2;
+  let bossFireTimer = 2.8;
+
+  const getPlayerBombMaxCooldown = (): number => Math.max(1.6, 3.6 - (upgrades.bombLevel - 1) * 0.4);
+
+  const getUpgradeCost = (key: UpgradeKey): number => {
+    const lvl =
+      key === 'gun' ? upgrades.gunLevel : key === 'bomb' ? upgrades.bombLevel : upgrades.armorLevel;
+    if (lvl >= 5) return 0;
+    return lvl * 150;
+  };
+
+  const upgradeWeapon = (key: UpgradeKey): boolean => {
+    const cost = getUpgradeCost(key);
+    if (cost === 0 || credits < cost) return false;
+    credits -= cost;
+    if (key === 'gun') upgrades.gunLevel += 1;
+    else if (key === 'bomb') upgrades.bombLevel += 1;
+    else upgrades.armorLevel += 1;
+    eventBus.emit('upgrades:changed');
+    return true;
+  };
 
   // Player Car
   const playerModel = createCarModel(
@@ -84,14 +131,14 @@ export function createGameManager(container: HTMLElement): GameManager {
       bestLapTime = lapDuration;
     }
     if (completedLap >= totalLaps) {
-      finishRace();
+      finishRace('finish_line');
     } else {
       audio.playLapChime(false);
     }
   };
 
-  // AI Pool (up to 3 rivals, Boss stages use 1 Boss rival)
   let aiRacers: AIRacer[] = [];
+  let bossCar: CarPhysics | null = null;
   let allCars: CarPhysics[] = [playerPhysics];
 
   const clearAI = (): void => {
@@ -99,6 +146,7 @@ export function createGameManager(container: HTMLElement): GameManager {
       engine.scene.remove(ai.physics.model.root);
     }
     aiRacers = [];
+    bossCar = null;
     allCars = [playerPhysics];
   };
 
@@ -107,20 +155,15 @@ export function createGameManager(container: HTMLElement): GameManager {
     const diffCfg = DIFFICULTY_CONFIG[difficulty];
 
     if (stage.isBoss) {
-      // 1v1 BOSS DUEL
-      const bossModel = createCarModel(
-        stage.bossColor ?? 0x111827,
-        stage.bossAccent ?? 0xf43f5e,
-        0xfacc15
-      );
-      bossModel.setBossGlow(true, stage.bossAccent ?? 0xf43f5e);
+      const bossModel = createCarModel(0x450a0a, 0xff0033, 0xfacc15);
+      bossModel.setDraculaMode(true);
       engine.scene.add(bossModel.root);
 
       const bossPhysics = createCarPhysics(track, bossModel, {
         isPlayer: false,
-        name: stage.bossName ?? 'BOSS',
-        maxSpeed: 57 * diffCfg.aiSpeedMult,
-        acceleration: 33 * diffCfg.aiSpeedMult,
+        name: stage.bossName ?? 'DRACULA',
+        maxSpeed: 56 * diffCfg.aiSpeedMult,
+        acceleration: 32 * diffCfg.aiSpeedMult,
       });
       bossPhysics.onCollision = (_i, pos) => vfx.emitSparks(pos);
 
@@ -129,8 +172,8 @@ export function createGameManager(container: HTMLElement): GameManager {
         baseSkill: stage.aiSkillBase * diffCfg.aiSpeedMult,
       });
       aiRacers.push(bossAI);
+      bossCar = bossPhysics;
     } else {
-      // 4-car Grand Prix (3 AI rivals)
       const aiLiveries = CAR_LIVERIES.filter((l) => l.id !== selectedLivery.id);
       const laneBiases = [-2.6, 2.6, 0];
       const skillOffsets = [0.02, -0.02, -0.05];
@@ -189,6 +232,16 @@ export function createGameManager(container: HTMLElement): GameManager {
     playerPhysics.maxSpeed = diffCfg.playerMaxSpeed;
     playerPhysics.nitroRechargeMult = diffCfg.nitroRechargeMult;
 
+    playerMaxHp = 100 + (upgrades.armorLevel - 1) * 30;
+    playerHp = playerMaxHp;
+    bossMaxHp = 160 + stage.id * 22;
+    bossHp = bossMaxHp;
+    playerGunCooldown = 0;
+    playerBombCooldown = 0;
+    bossGunTimer = 1.0;
+    bossFireTimer = 2.4;
+
+    weapons.clear();
     engine.applyBiomeTheme(biome);
     track.buildStage(stage, biome);
     hud.recomputeMinimap();
@@ -217,6 +270,7 @@ export function createGameManager(container: HTMLElement): GameManager {
     document.getElementById('results-overlay')!.classList.add('hidden');
 
     cameraCtrl.mode = 'SHOWCASE';
+    eventBus.emit('upgrades:changed');
   };
 
   const startRace = (): void => {
@@ -265,14 +319,33 @@ export function createGameManager(container: HTMLElement): GameManager {
     document.getElementById('pause-overlay')!.classList.add('hidden');
   };
 
-  const finishRace = (): void => {
+  const finishRace = (reason: 'finish_line' | 'boss_destroyed' | 'player_wrecked'): void => {
     state = 'FINISHED';
-    audio.playLapChime(true);
-    vfx.emitConfetti(playerPhysics.position);
+    weapons.clear();
 
     const stage = STAGES[currentStageIndex];
     const rank = getPlayerRank();
-    const passed = stage.isBoss ? rank === 1 : rank <= 2;
+    let passed = false;
+
+    if (reason === 'boss_destroyed') {
+      passed = true;
+      audio.playExplosion();
+      if (bossCar) vfx.emitExplosion(bossCar.position);
+      vfx.emitConfetti(playerPhysics.position);
+    } else if (reason === 'player_wrecked') {
+      passed = false;
+      audio.playExplosion();
+      vfx.emitExplosion(playerPhysics.position);
+    } else {
+      passed = stage.isBoss ? rank === 1 : rank <= 2;
+      audio.playLapChime(true);
+      if (passed) vfx.emitConfetti(playerPhysics.position);
+    }
+
+    // Reward credits
+    const reward = passed ? (stage.isBoss ? 350 : 200) : 75;
+    credits += reward;
+    eventBus.emit('upgrades:changed');
 
     if (passed && stage.id >= unlockedStageId && stage.id < STAGES.length) {
       unlockedStageId = stage.id + 1;
@@ -282,20 +355,38 @@ export function createGameManager(container: HTMLElement): GameManager {
     const badgeEl = document.getElementById('results-badge')!;
     const titleEl = document.getElementById('results-title')!;
     const nextBtn = document.getElementById('btn-next-stage')!;
+    const hostessEl = document.getElementById('victory-hostess')!;
 
-    if (stage.isBoss) {
-      badgeEl.textContent = passed ? `BOSS DEFEATED • STAGE ${stage.id}` : `BOSS DUEL FAILED`;
+    hostessEl.classList.toggle('hidden', !passed);
+    if (passed) {
+      document.getElementById('hostess-quote')!.textContent = '"Nice! You are wonderful!"';
+      audio.speakCheer('Nice! You are wonderful!');
+    }
+
+    if (reason === 'player_wrecked') {
+      badgeEl.textContent = `WRECKED • +${reward} CR`;
+      titleEl.textContent = `DESTROYED BY DRACULA ${stage.bossName}!`;
+    } else if (reason === 'boss_destroyed') {
+      badgeEl.textContent = `BOSS TAKEDOWN • +${reward} CR`;
+      titleEl.textContent = `DRACULA ${stage.bossName} OBLITERATED!`;
+    } else if (stage.isBoss) {
+      badgeEl.textContent = passed ? `BOSS DEFEATED • +${reward} CR` : `BOSS DUEL FAILED • +${reward} CR`;
       titleEl.textContent = passed ? `${stage.bossName} VANQUISHED!` : `${stage.bossName} WINS`;
     } else {
-      badgeEl.textContent = passed ? `STAGE ${stage.id} CLEAR` : `FINISH TOP 2 TO ADVANCE`;
-      const titles = ['1ST PLACE! VICTORY', '2ND PLACE! QUALIFIED', '3RD PLACE — TRY AGAIN', '4TH PLACE — TRY AGAIN'];
+      badgeEl.textContent = passed ? `STAGE ${stage.id} CLEAR • +${reward} CR` : `FINISH TOP 2 • +${reward} CR`;
+      const titles = [
+        '1ST PLACE! VICTORY',
+        '2ND PLACE! QUALIFIED',
+        '3RD PLACE — TRY AGAIN',
+        '4TH PLACE — TRY AGAIN',
+      ];
       titleEl.textContent = titles[rank - 1] || 'RACE COMPLETE';
     }
 
     const hasNext = passed && currentStageIndex < STAGES.length - 1;
     nextBtn.classList.toggle('hidden', !hasNext);
     if (passed && currentStageIndex === STAGES.length - 1) {
-      badgeEl.textContent = 'GRAND CHAMPIONSHIP COMPLETE!';
+      badgeEl.textContent = `GRAND CHAMPIONSHIP COMPLETE • +${reward} CR`;
       titleEl.textContent = 'ALL 14 STAGES CONQUERED!';
     }
 
@@ -417,6 +508,57 @@ export function createGameManager(container: HTMLElement): GameManager {
       }
       resolveCarCollisions();
 
+      // Player Weapons (Gun + Bomb)
+      if (playerGunCooldown > 0) playerGunCooldown -= dt;
+      if (playerBombCooldown > 0) playerBombCooldown -= dt;
+
+      if (input.gun && playerGunCooldown <= 0) {
+        weapons.firePlayerGun(playerPhysics, upgrades.gunLevel);
+        playerGunCooldown = Math.max(0.12, 0.28 - (upgrades.gunLevel - 1) * 0.035);
+      }
+
+      if (input.bomb && playerBombCooldown <= 0) {
+        weapons.firePlayerBomb(playerPhysics, upgrades.bombLevel);
+        playerBombCooldown = getPlayerBombMaxCooldown();
+      }
+
+      // Dracula Boss Attacks (Fire & Crimson Guns)
+      if (bossCar) {
+        const distSq = bossCar.position.distanceToSquared(playerPhysics.position);
+        if (distSq < 120 * 120) {
+          bossGunTimer -= dt;
+          bossFireTimer -= dt;
+          if (bossGunTimer <= 0) {
+            weapons.fireBossGun(bossCar, playerPhysics);
+            bossGunTimer = difficulty === 'hard' ? 0.75 : difficulty === 'easy' ? 1.45 : 1.05;
+          }
+          if (bossFireTimer <= 0) {
+            weapons.fireBossFireball(bossCar, playerPhysics);
+            bossFireTimer = difficulty === 'hard' ? 1.9 : difficulty === 'easy' ? 3.3 : 2.5;
+          }
+        }
+      }
+
+      weapons.update(
+        dt,
+        playerPhysics,
+        bossCar,
+        (dmg) => {
+          playerHp = Math.max(0, playerHp - dmg);
+          hud.triggerDamageFlash();
+          audio.playCollision(0.7);
+          if (playerHp <= 0 && state === 'RACING') {
+            finishRace('player_wrecked');
+          }
+        },
+        (dmg) => {
+          bossHp = Math.max(0, bossHp - dmg);
+          if (bossHp <= 0 && state === 'RACING') {
+            finishRace('boss_destroyed');
+          }
+        }
+      );
+
       const kmh = Math.abs(playerPhysics.forwardSpeed) * 3.6;
       if (kmh > topSpeedKmh) topSpeedKmh = kmh;
 
@@ -442,6 +584,7 @@ export function createGameManager(container: HTMLElement): GameManager {
     engine.updateShadowTarget(playerPhysics.position);
 
     if (state === 'RACING' || state === 'COUNTDOWN') {
+      const stage = STAGES[currentStageIndex];
       hud.update({
         positionRank: getPlayerRank(),
         totalCars: allCars.length,
@@ -451,6 +594,13 @@ export function createGameManager(container: HTMLElement): GameManager {
         bestLap: bestLapTime,
         playerCar: playerPhysics,
         allCars,
+        isBossStage: stage.isBoss,
+        bossName: stage.bossName,
+        playerHp,
+        playerMaxHp,
+        bossHp,
+        bossMaxHp,
+        bombCooldownRatio: Math.max(0, playerBombCooldown / getPlayerBombMaxCooldown()),
       });
     }
   };
@@ -470,6 +620,14 @@ export function createGameManager(container: HTMLElement): GameManager {
     get unlockedStageId() {
       return unlockedStageId;
     },
+    get credits() {
+      return credits;
+    },
+    get upgrades() {
+      return upgrades;
+    },
+    getUpgradeCost,
+    upgradeWeapon,
     setLivery: (livery: CarLivery) => {
       selectedLivery = livery;
       playerModel.setLivery(livery.primary, livery.accent, livery.caliper);
@@ -479,9 +637,7 @@ export function createGameManager(container: HTMLElement): GameManager {
     },
     selectStage: (stageId: number) => {
       const idx = STAGES.findIndex((s) => s.id === stageId);
-      if (idx >= 0) {
-        loadStageEnvironment(idx);
-      }
+      if (idx >= 0) loadStageEnvironment(idx);
     },
     startRace,
     nextStage,

@@ -5,6 +5,9 @@ export interface AudioManager {
   playCountdownBeep: (isGo?: boolean) => void;
   playCollision: (intensity?: number) => void;
   playLapChime: (isFinish?: boolean) => void;
+  playGunshot: (isBoss?: boolean) => void;
+  playExplosion: () => void;
+  speakCheer: (text: string) => void;
 }
 
 /**
@@ -185,6 +188,57 @@ export function createAudioManager(): AudioManager {
     });
   };
 
+  const playGunshot = (isBoss = false): void => {
+    if (!initialized || !ctx || !masterGain || muted) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = isBoss ? 'sawtooth' : 'square';
+    osc.frequency.setValueAtTime(isBoss ? 240 : 520, now);
+    osc.frequency.exponentialRampToValueAtTime(65, now + 0.08);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(gain);
+    gain.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 0.095);
+  };
+
+  const playExplosion = (): void => {
+    if (!initialized || !ctx || !masterGain || muted) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(24, now + 0.42);
+    gain.gain.setValueAtTime(0.45, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    osc.connect(gain);
+    gain.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 0.46);
+  };
+
+  const speakCheer = (text: string): void => {
+    if (muted || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 1.02;
+      utter.pitch = 1.18;
+      utter.volume = 0.85;
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find(
+        (v) => v.lang.startsWith('en') && /female|samantha|victoria|karen|google/i.test(v.name)
+      );
+      if (preferred) utter.voice = preferred;
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // Ignore speech synthesis errors on unsupported browsers
+    }
+  };
+
   return {
     init,
     toggleMute,
@@ -192,5 +246,8 @@ export function createAudioManager(): AudioManager {
     playCountdownBeep,
     playCollision,
     playLapChime,
+    playGunshot,
+    playExplosion,
+    speakCheer,
   };
 }

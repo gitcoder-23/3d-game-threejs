@@ -633,6 +633,227 @@ kbd {
   font-weight: 800;
 }
 
+.credits-badge {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #facc15;
+  background: rgba(250, 204, 21, 0.14);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.armory-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.armory-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-glass);
+  border-radius: 10px;
+  padding: 8px 6px;
+  color: var(--text-main);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: all 0.15s ease;
+}
+
+.armory-btn:hover:not(:disabled) {
+  border-color: var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.armory-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.armory-name {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.armory-lvl {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--accent-cyan);
+}
+
+.armory-cost {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #facc15;
+}
+
+/* Boss Combat HUD */
+.boss-combat-hud {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(15, 10, 20, 0.84);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  padding: 8px 14px;
+  border-radius: 14px;
+  width: min(460px, 90vw);
+  z-index: 12;
+}
+
+.hp-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hp-group.right {
+  align-items: flex-end;
+}
+
+.hp-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--accent-cyan);
+}
+
+.hp-label.boss {
+  color: #fb7185;
+}
+
+.hp-track {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.hp-fill {
+  height: 100%;
+  width: 100%;
+  transition: width 0.12s ease;
+}
+
+.hp-fill.player {
+  background: linear-gradient(90deg, #22c55e, #38bdf8);
+}
+
+.hp-fill.boss {
+  background: linear-gradient(90deg, #dc2626, #f43f5e);
+}
+
+.vs-badge {
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #facc15;
+}
+
+.damage-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, transparent 45%, rgba(220, 38, 38, 0.55) 100%);
+  z-index: 18;
+  animation: flashOut 0.24s ease-out forwards;
+}
+
+@keyframes flashOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.touch-btn.accent-red {
+  border-color: rgba(244, 63, 94, 0.75);
+  color: #fda4af;
+}
+
+.touch-btn.accent-orange {
+  border-color: rgba(249, 115, 22, 0.75);
+  color: #fdba74;
+}
+
+.touch-btn.cooldown {
+  opacity: 0.42;
+}
+
+/* Victory Cheer Hostess */
+.victory-hostess {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(168, 85, 247, 0.16));
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 16px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hostess-avatar-wrap {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+}
+
+.hostess-avatar {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2.5px solid #38bdf8;
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.55);
+}
+
+.hostess-sparkle {
+  position: absolute;
+  color: #facc15;
+  font-size: 0.9rem;
+  animation: pulse 0.9s infinite alternate;
+}
+
+.hostess-sparkle.s1 {
+  top: -4px;
+  right: -2px;
+}
+
+.hostess-sparkle.s2 {
+  bottom: 0;
+  left: -4px;
+}
+
+.speech-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.speech-tag {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #38bdf8;
+}
+
+.speech-bubble p {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
 /* Mobile Touch Controls */
 .touch-controls {
   display: none;
@@ -654,13 +875,13 @@ kbd {
 
 .touch-left {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
 }
 
 .touch-btn {
-  width: 60px;
-  height: 58px;
+  width: 54px;
+  height: 52px;
   border-radius: 50%;
   background: rgba(15, 23, 42, 0.8);
   border: 1.5px solid rgba(255, 255, 255, 0.24);

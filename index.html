@@ -77,6 +77,21 @@
           </div>
         </div>
 
+        <!-- Boss Combat HP Bars (Visible on Even Boss Stages) -->
+        <div id="boss-combat-hud" class="boss-combat-hud hidden">
+          <div class="hp-group">
+            <span class="hp-label">PLAYER HULL</span>
+            <div class="hp-track"><div id="player-hp-fill" class="hp-fill player"></div></div>
+          </div>
+          <div class="vs-badge">VS</div>
+          <div class="hp-group right">
+            <span id="boss-name-label" class="hp-label boss">DRACULA BOSS</span>
+            <div class="hp-track"><div id="boss-hp-fill" class="hp-fill boss"></div></div>
+          </div>
+        </div>
+
+        <div id="damage-flash" class="damage-flash hidden"></div>
+
         <!-- Center Alerts -->
         <div id="wrong-way-alert" class="alert-pill hidden">WRONG WAY</div>
         <div id="drift-toast" class="drift-toast hidden">
@@ -94,8 +109,9 @@
             <span><kbd>WASD</kbd> Drive</span>
             <span><kbd>SPACE</kbd> Drift</span>
             <span><kbd>SHIFT</kbd> Nitro</span>
+            <span><kbd>F</kbd> Gun</span>
+            <span><kbd>G</kbd> Bomb</span>
             <span><kbd>C</kbd> Cam</span>
-            <span><kbd>R</kbd> Reset</span>
           </div>
         </div>
 
@@ -117,6 +133,14 @@
             <button id="touch-super-btn" class="touch-btn touch-action-btn accent-purple" aria-label="Super Fast">
               <svg viewBox="0 0 24 24" class="touch-icon"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" fill="currentColor"/></svg>
               <span>FAST</span>
+            </button>
+            <button id="touch-gun-btn" class="touch-btn touch-action-btn accent-red" aria-label="Fire Gun">
+              <svg viewBox="0 0 24 24" class="touch-icon"><path d="M3 10h13l3-3v10l-3-3H3v-4zm16 2h3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>GUN</span>
+            </button>
+            <button id="touch-bomb-btn" class="touch-btn touch-action-btn accent-orange" aria-label="Drop Bomb">
+              <svg viewBox="0 0 24 24" class="touch-icon"><circle cx="11" cy="14" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 9l3-3m1-2l1 1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span>BOMB</span>
             </button>
           </div>
           <div class="touch-right">
@@ -154,7 +178,31 @@
 
           <div class="menu-section">
             <div class="section-header-row">
-              <span class="section-label">STAGE SELECT (EVEN = BOSS)</span>
+              <span class="section-label">WEAPON ARMORY</span>
+              <span id="armory-credits" class="credits-badge mono">500 CR</span>
+            </div>
+            <div class="armory-grid">
+              <button id="upg-gun" class="armory-btn">
+                <span class="armory-name">VULCAN GUN</span>
+                <span id="upg-gun-lvl" class="armory-lvl">Lv 1</span>
+                <span id="upg-gun-cost" class="armory-cost">150 CR</span>
+              </button>
+              <button id="upg-bomb" class="armory-btn">
+                <span class="armory-name">PLASMA BOMB</span>
+                <span id="upg-bomb-lvl" class="armory-lvl">Lv 1</span>
+                <span id="upg-bomb-cost" class="armory-cost">150 CR</span>
+              </button>
+              <button id="upg-armor" class="armory-btn">
+                <span class="armory-name">ARMOR HULL</span>
+                <span id="upg-armor-lvl" class="armory-lvl">Lv 1</span>
+                <span id="upg-armor-cost" class="armory-cost">150 CR</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-section">
+            <div class="section-header-row">
+              <span class="section-label">STAGE SELECT (EVEN = DRACULA BOSS)</span>
               <span id="selected-stage-info" class="stage-info-tag">Stage 1 • Emerald Valley</span>
             </div>
             <div id="stage-selector" class="stage-grid"></div>
@@ -179,6 +227,17 @@
       <!-- Race Finish / Results Modal -->
       <div id="results-overlay" class="overlay-backdrop hidden">
         <div class="modal-card results-card">
+          <div id="victory-hostess" class="victory-hostess hidden">
+            <div class="hostess-avatar-wrap">
+              <img src="/assets/victory-lady.jpg" alt="Victory Cheer Hostess" class="hostess-avatar" />
+              <span class="hostess-sparkle s1">✦</span>
+              <span class="hostess-sparkle s2">✦</span>
+            </div>
+            <div class="speech-bubble">
+              <span class="speech-tag">RACE HOSTESS</span>
+              <p id="hostess-quote">"Nice! You are wonderful!"</p>
+            </div>
+          </div>
           <div id="results-badge" class="brand-badge">STAGE COMPLETE</div>
           <h2 id="results-title">1ST PLACE!</h2>
           <div class="stats-grid">

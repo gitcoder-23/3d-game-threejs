@@ -1,6 +1,15 @@
 import type { EventBus } from './EventBus';
 
-export type TouchAction = 'forward' | 'backward' | 'left' | 'right' | 'drift' | 'nitro' | 'super';
+export type TouchAction =
+  | 'forward'
+  | 'backward'
+  | 'left'
+  | 'right'
+  | 'drift'
+  | 'nitro'
+  | 'super'
+  | 'gun'
+  | 'bomb';
 
 export interface InputManager {
   readonly throttle: number;
@@ -8,6 +17,8 @@ export interface InputManager {
   readonly steer: number;
   readonly drift: boolean;
   readonly nitro: boolean;
+  readonly gun: boolean;
+  readonly bomb: boolean;
   bindTouchButton: (el: HTMLElement | null, action: TouchAction) => void;
   update: (dt: number) => void;
   dispose: () => void;
@@ -26,6 +37,8 @@ export function createInputManager(eventBus: EventBus): InputManager {
     drift: false,
     nitro: false,
     super: false,
+    gun: false,
+    bomb: false,
   };
 
   let throttle = 0;
@@ -33,6 +46,8 @@ export function createInputManager(eventBus: EventBus): InputManager {
   let steer = 0;
   let drift = false;
   let nitro = false;
+  let gun = false;
+  let bomb = false;
 
   const onKeyDown = (e: KeyboardEvent): void => {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
@@ -106,6 +121,8 @@ export function createInputManager(eventBus: EventBus): InputManager {
       keys.has('KeyN') ||
       touchState.nitro ||
       touchState.super;
+    gun = keys.has('KeyF') || keys.has('KeyJ') || touchState.gun;
+    bomb = keys.has('KeyG') || keys.has('KeyB') || keys.has('KeyK') || touchState.bomb;
   };
 
   const dispose = (): void => {
@@ -129,6 +146,12 @@ export function createInputManager(eventBus: EventBus): InputManager {
     },
     get nitro() {
       return nitro;
+    },
+    get gun() {
+      return gun;
+    },
+    get bomb() {
+      return bomb;
     },
     bindTouchButton,
     update,
