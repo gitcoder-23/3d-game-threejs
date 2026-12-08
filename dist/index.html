@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>APEX VELOCITY — 14-Stage 3D Grand Prix</title>
-    <script type="module" crossorigin src="/assets/index-CuREevda.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DP_BXvr9.css">
+    <script type="module" crossorigin src="/assets/index-B9bs3XwZ.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D6e1RqwO.css">
   </head>
   <body>
     <div id="app">
@@ -183,26 +183,14 @@
 
           <div class="menu-section">
             <div class="section-header-row">
-              <span class="section-label">WEAPON ARMORY</span>
-              <span id="armory-credits" class="credits-badge mono">500 CR</span>
+              <span class="section-label">WEAPON SHOP &amp; ARMORY</span>
+              <span id="armory-credits" class="credits-badge mono">250 CR</span>
             </div>
-            <div class="armory-grid">
-              <button id="upg-gun" class="armory-btn">
-                <span class="armory-name">VULCAN GUN</span>
-                <span id="upg-gun-lvl" class="armory-lvl">Lv 1</span>
-                <span id="upg-gun-cost" class="armory-cost">150 CR</span>
-              </button>
-              <button id="upg-bomb" class="armory-btn">
-                <span class="armory-name">PLASMA BOMB</span>
-                <span id="upg-bomb-lvl" class="armory-lvl">Lv 1</span>
-                <span id="upg-bomb-cost" class="armory-cost">150 CR</span>
-              </button>
-              <button id="upg-armor" class="armory-btn">
-                <span class="armory-name">ARMOR HULL</span>
-                <span id="upg-armor-lvl" class="armory-lvl">Lv 1</span>
-                <span id="upg-armor-cost" class="armory-cost">150 CR</span>
-              </button>
+            <div class="armory-tabs">
+              <button class="armory-tab active" data-tab="guns">GUNS (UNLIMITED)</button>
+              <button class="armory-tab" data-tab="bombs">BOMBS (LIMITED)</button>
             </div>
+            <div id="weapon-shop-list" class="weapon-shop-list"></div>
           </div>
 
           <div class="menu-section">

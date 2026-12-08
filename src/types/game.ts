@@ -83,6 +83,33 @@ export interface TrackSample {
   t: number;
 }
 
+export interface GunSpec {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  damage: number;
+  cooldown: number;
+  barrels: 1 | 2 | 3;
+  color: number;
+  scale: number;
+  iconSvg: string;
+  accentHex: string;
+}
+
+export interface BombSpec {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  packSize: number;
+  damage: number;
+  radius: number;
+  color: number;
+  iconSvg: string;
+  accentHex: string;
+}
+
 export interface WeaponUpgrades {
   gunLevel: number;
   bombLevel: number;

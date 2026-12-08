@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import type { CarLivery, Difficulty, GameState, StageConfig, WeaponUpgrades } from '../types/game';
+import type { BombSpec, CarLivery, Difficulty, GameState, GunSpec, StageConfig, WeaponUpgrades } from '../types/game';
 import { BIOMES, CAR_LIVERIES, DIFFICULTY_CONFIG, STAGES } from '../config/stages';
+import { BOMB_CATALOG, GUN_CATALOG } from '../config/weapons';
 import { createEngine } from '../core/Engine';
 import { createEventBus } from '../core/EventBus';
 import { createInputManager, type InputManager } from '../core/InputManager';
@@ -26,6 +27,12 @@ export interface GameManager {
   readonly unlockedStageId: number;
   readonly credits: number;
   readonly upgrades: WeaponUpgrades;
+  readonly ownedGuns: ReadonlySet<string>;
+  readonly equippedGunId: string;
+  readonly bombAmmo: Readonly<Record<string, number>>;
+  readonly equippedBombId: string;
+  selectOrBuyGun: (gunId: string) => boolean;
+  selectOrBuyBomb: (bombId: string) => boolean;
   getUpgradeCost: (key: UpgradeKey) => number;
   upgradeWeapon: (key: UpgradeKey) => boolean;
   setLivery: (livery: CarLivery) => void;
@@ -62,12 +69,61 @@ export function createGameManager(container: HTMLElement): GameManager {
   let unlockedStageId = 1;
   let selectedLivery: CarLivery = CAR_LIVERIES[0];
 
-  // Persistent Credits & Weapon Upgrades (starts with 500 CR for demo)
-  let credits = 500;
+  // Persistent Credits, Weapon Arsenal & Upgrades (starts with 250 CR + Default Normal Gun + 2 Frag Bombs)
+  let credits = 250;
+  const ownedGuns = new Set<string>(['rusty_blaster']);
+  let equippedGunId = 'rusty_blaster';
+  const bombAmmo: Record<string, number> = {
+    frag_bomb: 2,
+    cluster_mine: 0,
+    emp_shock: 0,
+    dragon_napalm: 0,
+    nova_nuke: 0,
+  };
+  let equippedBombId = 'frag_bomb';
+
   const upgrades: WeaponUpgrades = {
     gunLevel: 1,
     bombLevel: 1,
     armorLevel: 1,
+  };
+
+  const getEquippedGun = (): GunSpec =>
+    GUN_CATALOG.find((g) => g.id === equippedGunId) ?? GUN_CATALOG[0];
+
+  const getEquippedBomb = (): BombSpec =>
+    BOMB_CATALOG.find((b) => b.id === equippedBombId) ?? BOMB_CATALOG[0];
+
+  const selectOrBuyGun = (gunId: string): boolean => {
+    const gun = GUN_CATALOG.find((g) => g.id === gunId);
+    if (!gun) return false;
+    if (ownedGuns.has(gunId)) {
+      equippedGunId = gunId;
+      eventBus.emit('upgrades:changed');
+      return true;
+    }
+    if (credits < gun.price) return false;
+    credits -= gun.price;
+    ownedGuns.add(gunId);
+    equippedGunId = gunId;
+    eventBus.emit('upgrades:changed');
+    return true;
+  };
+
+  const selectOrBuyBomb = (bombId: string): boolean => {
+    const bomb = BOMB_CATALOG.find((b) => b.id === bombId);
+    if (!bomb) return false;
+    if ((bombAmmo[bombId] ?? 0) > 0 && equippedBombId !== bombId) {
+      equippedBombId = bombId;
+      eventBus.emit('upgrades:changed');
+      return true;
+    }
+    if (credits < bomb.price) return false;
+    credits -= bomb.price;
+    bombAmmo[bombId] = (bombAmmo[bombId] ?? 0) + bomb.packSize;
+    equippedBombId = bombId;
+    eventBus.emit('upgrades:changed');
+    return true;
   };
 
   let totalLaps = 2;
@@ -535,13 +591,17 @@ export function createGameManager(container: HTMLElement): GameManager {
       if (playerBombCooldown > 0) playerBombCooldown -= dt;
 
       if (input.gun && playerGunCooldown <= 0) {
-        weapons.firePlayerGun(playerPhysics, upgrades.gunLevel);
-        playerGunCooldown = Math.max(0.12, 0.28 - (upgrades.gunLevel - 1) * 0.035);
+        const gun = getEquippedGun();
+        weapons.firePlayerGun(playerPhysics, gun);
+        playerGunCooldown = gun.cooldown;
       }
 
-      if (input.bomb && playerBombCooldown <= 0) {
-        weapons.firePlayerBomb(playerPhysics, upgrades.bombLevel);
+      if (input.bomb && playerBombCooldown <= 0 && (bombAmmo[equippedBombId] ?? 0) > 0) {
+        const bomb = getEquippedBomb();
+        bombAmmo[equippedBombId] -= 1;
+        weapons.firePlayerBomb(playerPhysics, bomb);
         playerBombCooldown = getPlayerBombMaxCooldown();
+        eventBus.emit('upgrades:changed');
       }
 
       // Dracula Boss Attacks (Fire & Crimson Guns)
@@ -631,6 +691,7 @@ export function createGameManager(container: HTMLElement): GameManager {
         bossHp,
         bossMaxHp,
         bombCooldownRatio: Math.max(0, playerBombCooldown / getPlayerBombMaxCooldown()),
+        bombAmmoCount: bombAmmo[equippedBombId] ?? 0,
         weather: weather.currentWeather,
         credits,
       });
@@ -658,6 +719,20 @@ export function createGameManager(container: HTMLElement): GameManager {
     get upgrades() {
       return upgrades;
     },
+    get ownedGuns() {
+      return ownedGuns;
+    },
+    get equippedGunId() {
+      return equippedGunId;
+    },
+    get bombAmmo() {
+      return bombAmmo;
+    },
+    get equippedBombId() {
+      return equippedBombId;
+    },
+    selectOrBuyGun,
+    selectOrBuyBomb,
     getUpgradeCost,
     upgradeWeapon,
     setLivery: (livery: CarLivery) => {

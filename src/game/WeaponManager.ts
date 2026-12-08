@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { BombSpec, GunSpec } from '../types/game';
 import type { AudioManager } from '../core/AudioManager';
 import type { CarPhysics } from './CarPhysics';
 import type { VFXManager } from './VFXManager';
@@ -18,8 +19,8 @@ interface Projectile {
 }
 
 export interface WeaponManager {
-  firePlayerGun: (car: CarPhysics, gunLevel: number) => void;
-  firePlayerBomb: (car: CarPhysics, bombLevel: number) => void;
+  firePlayerGun: (car: CarPhysics, gun: GunSpec) => void;
+  firePlayerBomb: (car: CarPhysics, bomb: BombSpec) => void;
   fireBossGun: (boss: CarPhysics, target: CarPhysics) => void;
   fireBossFireball: (boss: CarPhysics, target: CarPhysics) => void;
   clear: () => void;
@@ -97,32 +98,50 @@ export function createWeaponManager(
     p.color.setHex(colorHex);
   };
 
-  const firePlayerGun = (car: CarPhysics, gunLevel: number): void => {
+  const firePlayerGun = (car: CarPhysics, gun: GunSpec): void => {
     const forward = new THREE.Vector3(-Math.sin(car.heading), 0, -Math.cos(car.heading));
     const right = new THREE.Vector3(Math.cos(car.heading), 0, -Math.sin(car.heading));
-    const speed = Math.max(60, Math.abs(car.forwardSpeed) + 85);
-    const damage = 8 + (gunLevel - 1) * 4;
+    const speed = Math.max(60, Math.abs(car.forwardSpeed) + 88);
 
-    for (const side of [-0.55, 0.55]) {
+    const offsets =
+      gun.barrels === 1 ? [0] : gun.barrels === 2 ? [-0.55, 0.55] : [-0.68, 0, 0.68];
+
+    for (const side of offsets) {
       const origin = car.position
         .clone()
         .addScaledVector(forward, 2.3)
         .addScaledVector(right, side);
       origin.y += 0.72;
-      spawn('player_gun', origin, forward.clone().multiplyScalar(speed), 1.4, damage, 2.6, 0.75, 0x38bdf8);
+      spawn(
+        'player_gun',
+        origin,
+        forward.clone().multiplyScalar(speed),
+        1.4,
+        gun.damage,
+        2.6,
+        gun.scale,
+        gun.color
+      );
     }
     audio.playGunshot(false);
   };
 
-  const firePlayerBomb = (car: CarPhysics, bombLevel: number): void => {
+  const firePlayerBomb = (car: CarPhysics, bomb: BombSpec): void => {
     const forward = new THREE.Vector3(-Math.sin(car.heading), 0, -Math.cos(car.heading));
     const origin = car.position.clone().addScaledVector(forward, 2.6);
     origin.y += 0.9;
 
     const speed = Math.max(45, Math.abs(car.forwardSpeed) + 46);
-    const damage = 32 + (bombLevel - 1) * 12;
-    const radius = 4.2 + (bombLevel - 1) * 0.6;
-    spawn('player_bomb', origin, forward.clone().multiplyScalar(speed), 2.2, damage, radius, 1.85, 0xfacc15);
+    spawn(
+      'player_bomb',
+      origin,
+      forward.clone().multiplyScalar(speed),
+      2.2,
+      bomb.damage,
+      bomb.radius,
+      1.85,
+      bomb.color
+    );
     audio.playGunshot(false);
   };
 

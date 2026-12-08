@@ -19,6 +19,7 @@ export interface HUDUpdatePayload {
   bossHp: number;
   bossMaxHp: number;
   bombCooldownRatio: number;
+  bombAmmoCount: number;
   weather: WeatherKind;
   credits: number;
 }
@@ -189,6 +190,7 @@ export function createHUD(track: Track): HUD {
     bossHp,
     bossMaxHp,
     bombCooldownRatio,
+    bombAmmoCount,
     weather,
     credits,
   }: HUDUpdatePayload): void => {
@@ -235,7 +237,9 @@ export function createHUD(track: Track): HUD {
     }
 
     if (bombBtnEl) {
-      bombBtnEl.classList.toggle('cooldown', bombCooldownRatio > 0);
+      bombBtnEl.classList.toggle('cooldown', bombCooldownRatio > 0 || bombAmmoCount <= 0);
+      const labelSpan = bombBtnEl.querySelector('span');
+      if (labelSpan) labelSpan.textContent = `BOMB x${bombAmmoCount}`;
     }
 
     renderMinimap(allCars, playerCar);

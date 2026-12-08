@@ -1,5 +1,6 @@
 import type { Difficulty } from './types/game';
 import { BIOMES, CAR_LIVERIES, STAGES } from './config/stages';
+import { BOMB_CATALOG, GUN_CATALOG } from './config/weapons';
 import { createGameManager } from './game/GameManager';
 
 const container = document.getElementById('game-canvas-container')!;
@@ -67,26 +68,70 @@ game.eventBus.on('stage:changed', (stageId) => {
   if (typeof stageId === 'number') refreshStageUI(stageId);
 });
 
-// Armory Weapon Upgrades
+// Weapon Shop & Armory (Guns + Bombs with avatars, categories, and prices)
+let activeArmoryTab: 'guns' | 'bombs' = 'guns';
+const shopListEl = document.getElementById('weapon-shop-list')!;
+
 const refreshArmoryUI = (): void => {
   document.getElementById('armory-credits')!.textContent = `${game.credits} CR`;
-  const items: Array<{ key: 'gun' | 'bomb' | 'armor'; lvl: number }> = [
-    { key: 'gun', lvl: game.upgrades.gunLevel },
-    { key: 'bomb', lvl: game.upgrades.bombLevel },
-    { key: 'armor', lvl: game.upgrades.armorLevel },
-  ];
-  for (const item of items) {
-    const btn = document.getElementById(`upg-${item.key}`) as HTMLButtonElement;
-    const cost = game.getUpgradeCost(item.key);
-    document.getElementById(`upg-${item.key}-lvl`)!.textContent = `Lv ${item.lvl}`;
-    document.getElementById(`upg-${item.key}-cost`)!.textContent = cost === 0 ? 'MAX' : `${cost} CR`;
-    btn.disabled = cost === 0 || game.credits < cost;
+  shopListEl.innerHTML = '';
+
+  if (activeArmoryTab === 'guns') {
+    GUN_CATALOG.forEach((gun) => {
+      const owned = game.ownedGuns.has(gun.id);
+      const equipped = game.equippedGunId === gun.id;
+      const canAfford = game.credits >= gun.price;
+
+      const btn = document.createElement('button');
+      btn.className = `weapon-item ${equipped ? 'equipped' : ''}`;
+      btn.disabled = !owned && !canAfford;
+
+      const tag = equipped ? 'EQUIPPED' : owned ? 'EQUIP' : `${gun.price} CR`;
+      btn.innerHTML = `
+        <div class="weapon-avatar" style="color:${gun.accentHex}">${gun.iconSvg}</div>
+        <div class="weapon-meta">
+          <span class="weapon-title">${gun.name}</span>
+          <span class="weapon-sub">${gun.category} • DMG ${gun.damage}</span>
+        </div>
+        <span class="weapon-action-tag mono">${tag}</span>
+      `;
+      btn.addEventListener('click', () => game.selectOrBuyGun(gun.id));
+      shopListEl.appendChild(btn);
+    });
+  } else {
+    BOMB_CATALOG.forEach((bomb) => {
+      const count = game.bombAmmo[bomb.id] ?? 0;
+      const equipped = game.equippedBombId === bomb.id;
+      const canAfford = game.credits >= bomb.price;
+
+      const btn = document.createElement('button');
+      btn.className = `weapon-item ${equipped ? 'equipped' : ''}`;
+      btn.disabled = count === 0 && !canAfford;
+
+      const tag =
+        equipped || count === 0
+          ? `+${bomb.packSize} (${bomb.price} CR)`
+          : `EQUIP (x${count})`;
+      btn.innerHTML = `
+        <div class="weapon-avatar" style="color:${bomb.accentHex}">${bomb.iconSvg}</div>
+        <div class="weapon-meta">
+          <span class="weapon-title">${bomb.name} <span class="mono">(x${count})</span></span>
+          <span class="weapon-sub">${bomb.category} • DMG ${bomb.damage}</span>
+        </div>
+        <span class="weapon-action-tag mono">${tag}</span>
+      `;
+      btn.addEventListener('click', () => game.selectOrBuyBomb(bomb.id));
+      shopListEl.appendChild(btn);
+    });
   }
 };
 
-(['gun', 'bomb', 'armor'] as const).forEach((key) => {
-  document.getElementById(`upg-${key}`)!.addEventListener('click', () => {
-    game.upgradeWeapon(key);
+document.querySelectorAll<HTMLButtonElement>('.armory-tab').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.armory-tab').forEach((el) => el.classList.remove('active'));
+    tab.classList.add('active');
+    activeArmoryTab = tab.dataset.tab as 'guns' | 'bombs';
+    refreshArmoryUI();
   });
 });
 
