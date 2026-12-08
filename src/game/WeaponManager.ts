@@ -21,8 +21,8 @@ interface Projectile {
 export interface WeaponManager {
   firePlayerGun: (car: CarPhysics, gun: GunSpec) => void;
   firePlayerBomb: (car: CarPhysics, bomb: BombSpec) => void;
-  fireBossGun: (boss: CarPhysics, target: CarPhysics) => void;
-  fireBossFireball: (boss: CarPhysics, target: CarPhysics) => void;
+  fireBossGun: (boss: CarPhysics, target: CarPhysics, stagePower?: number) => void;
+  fireBossFireball: (boss: CarPhysics, target: CarPhysics, stagePower?: number) => void;
   clear: () => void;
   update: (
     dt: number,
@@ -145,7 +145,7 @@ export function createWeaponManager(
     audio.playGunshot(false);
   };
 
-  const fireBossGun = (boss: CarPhysics, target: CarPhysics): void => {
+  const fireBossGun = (boss: CarPhysics, target: CarPhysics, stagePower = 1): void => {
     const dir = target.position.clone().sub(boss.position);
     dir.y = 0;
     if (dir.lengthSq() < 0.01) return;
@@ -153,11 +153,12 @@ export function createWeaponManager(
 
     const origin = boss.position.clone().addScaledVector(dir, 2.4);
     origin.y += 1.25;
-    spawn('boss_gun', origin, dir.multiplyScalar(78), 1.6, 8, 2.2, 0.9, 0xff0033);
+    const dmg = Math.round(6 + stagePower * 0.7);
+    spawn('boss_gun', origin, dir.multiplyScalar(78 + stagePower * 0.6), 1.6, dmg, 2.2, 0.9, 0xff0033);
     audio.playGunshot(true);
   };
 
-  const fireBossFireball = (boss: CarPhysics, target: CarPhysics): void => {
+  const fireBossFireball = (boss: CarPhysics, target: CarPhysics, stagePower = 1): void => {
     const dir = target.position.clone().sub(boss.position);
     dir.y = 0;
     if (dir.lengthSq() < 0.01) return;
@@ -165,7 +166,8 @@ export function createWeaponManager(
 
     const origin = boss.position.clone().addScaledVector(dir, 2.6);
     origin.y += 0.95;
-    spawn('boss_fire', origin, dir.multiplyScalar(58), 2.2, 18, 2.8, 1.9, 0xf97316);
+    const dmg = Math.round(14 + stagePower * 1.1);
+    spawn('boss_fire', origin, dir.multiplyScalar(58 + stagePower * 0.5), 2.2, dmg, 2.8, 1.9, 0xf97316);
     audio.playGunshot(true);
   };
 

@@ -122,8 +122,8 @@ export function createHUD(track: Track): HUD {
   const setStageBanner = (stage: StageConfig, biomeName: string): void => {
     stageBannerEl.classList.toggle('boss-mode', stage.isBoss);
     stageBannerEl.innerHTML = stage.isBoss
-      ? `<span class="boss-tag">DRACULA BOSS ${stage.id}/14</span> ${stage.bossName} • ${biomeName}`
-      : `<span>STAGE ${stage.id}/14</span> ${stage.name} • ${biomeName}`;
+      ? `<span class="boss-tag">DRACULA BOSS ${stage.id}/30</span> ${stage.bossName} • ${biomeName}`
+      : `<span>STAGE ${stage.id}/30</span> ${stage.name} • ${biomeName}`;
   };
 
   const setVisible = (visible: boolean): void => {

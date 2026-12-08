@@ -555,8 +555,11 @@ kbd {
 
 .stage-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 6px;
+  max-height: 156px;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .stage-btn {

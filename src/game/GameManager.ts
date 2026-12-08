@@ -305,7 +305,7 @@ export function createGameManager(container: HTMLElement): GameManager {
 
     playerMaxHp = 100 + (upgrades.armorLevel - 1) * 30;
     playerHp = playerMaxHp;
-    bossMaxHp = 160 + stage.id * 22;
+    bossMaxHp = 140 + stage.id * 32;
     bossHp = bossMaxHp;
     playerGunCooldown = 0;
     playerBombCooldown = 0;
@@ -465,7 +465,7 @@ export function createGameManager(container: HTMLElement): GameManager {
     nextBtn.classList.toggle('hidden', !hasNext);
     if (passed && currentStageIndex === STAGES.length - 1) {
       badgeEl.textContent = `GRAND CHAMPIONSHIP COMPLETE • +${reward} CR`;
-      titleEl.textContent = 'ALL 14 STAGES CONQUERED!';
+      titleEl.textContent = 'ALL 30 STAGES CONQUERED!';
     }
 
     document.getElementById('res-total-time')!.textContent = formatTime(raceTime);
@@ -604,19 +604,21 @@ export function createGameManager(container: HTMLElement): GameManager {
         eventBus.emit('upgrades:changed');
       }
 
-      // Dracula Boss Attacks (Fire & Crimson Guns)
+      // Dracula Boss Attacks (Fire & Crimson Guns scale with stage power)
       if (bossCar) {
+        const stagePower = STAGES[currentStageIndex].id;
         const distSq = bossCar.position.distanceToSquared(playerPhysics.position);
-        if (distSq < 120 * 120) {
+        if (distSq < 125 * 125) {
           bossGunTimer -= dt;
           bossFireTimer -= dt;
+          const speedScale = Math.max(0.42, 1 - stagePower * 0.018);
           if (bossGunTimer <= 0) {
-            weapons.fireBossGun(bossCar, playerPhysics);
-            bossGunTimer = difficulty === 'hard' ? 0.75 : difficulty === 'easy' ? 1.45 : 1.05;
+            weapons.fireBossGun(bossCar, playerPhysics, stagePower);
+            bossGunTimer = (difficulty === 'hard' ? 0.75 : difficulty === 'easy' ? 1.45 : 1.05) * speedScale;
           }
           if (bossFireTimer <= 0) {
-            weapons.fireBossFireball(bossCar, playerPhysics);
-            bossFireTimer = difficulty === 'hard' ? 1.9 : difficulty === 'easy' ? 3.3 : 2.5;
+            weapons.fireBossFireball(bossCar, playerPhysics, stagePower);
+            bossFireTimer = (difficulty === 'hard' ? 1.9 : difficulty === 'easy' ? 3.3 : 2.5) * speedScale;
           }
         }
       }

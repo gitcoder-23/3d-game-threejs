@@ -189,19 +189,90 @@ export const BIOMES: Record<BiomeId, BiomeTheme> = {
   },
 };
 
-export const STAGES: StageConfig[] = [
-  { id: 1, name: 'Sunset Circuit', subtitle: 'Emerald Valley Qualifier', biome: 'valley', isBoss: false, baseLaps: 2, trackVariant: 0, aiSkillBase: 0.86 },
-  { id: 2, name: 'Viper Ridge', subtitle: 'BOSS DUEL: VIPER-X', biome: 'valley', isBoss: true, bossName: 'VIPER-X', bossColor: 0x111827, bossAccent: 0x22c55e, baseLaps: 2, trackVariant: 1, aiSkillBase: 0.94 },
-  { id: 3, name: 'Red Rock Sprint', subtitle: 'Sahara Canyon GP', biome: 'canyon', isBoss: false, baseLaps: 2, trackVariant: 2, aiSkillBase: 0.88 },
-  { id: 4, name: 'Dune Breaker', subtitle: 'BOSS DUEL: SANDSTORM', biome: 'canyon', isBoss: true, bossName: 'SANDSTORM', bossColor: 0xd97706, bossAccent: 0xfef08a, baseLaps: 2, trackVariant: 3, aiSkillBase: 0.96 },
-  { id: 5, name: 'Frostbite Pass', subtitle: 'Arctic Glacier Run', biome: 'glacier', isBoss: false, baseLaps: 2, trackVariant: 4, aiSkillBase: 0.90 },
-  { id: 6, name: 'Zero Kelvin', subtitle: 'BOSS DUEL: FROSTBITE', biome: 'glacier', isBoss: true, bossName: 'FROSTBITE', bossColor: 0x0284c7, bossAccent: 0xe0f2fe, baseLaps: 2, trackVariant: 5, aiSkillBase: 0.98 },
-  { id: 7, name: 'Shibuya Drift', subtitle: 'Tokyo Neon Night', biome: 'tokyo', isBoss: false, baseLaps: 2, trackVariant: 6, aiSkillBase: 0.92 },
-  { id: 8, name: 'Midnight Shogun', subtitle: 'BOSS DUEL: NEON SHOGUN', biome: 'tokyo', isBoss: true, bossName: 'NEON SHOGUN', bossColor: 0xbe185d, bossAccent: 0x22d3ee, baseLaps: 3, trackVariant: 0, aiSkillBase: 1.00 },
-  { id: 9, name: 'Obsidian Loop', subtitle: 'Volcanic Caldera', biome: 'volcano', isBoss: false, baseLaps: 2, trackVariant: 1, aiSkillBase: 0.94 },
-  { id: 10, name: 'Inferno Apex', subtitle: 'BOSS DUEL: MAGMA LORD', biome: 'volcano', isBoss: true, bossName: 'MAGMA LORD', bossColor: 0x991b1b, bossAccent: 0xf97316, baseLaps: 3, trackVariant: 2, aiSkillBase: 1.02 },
-  { id: 11, name: 'Azure Coastline', subtitle: 'Coastal Riviera GP', biome: 'riviera', isBoss: false, baseLaps: 2, trackVariant: 3, aiSkillBase: 0.95 },
-  { id: 12, name: 'Mirage Harbor', subtitle: 'BOSS DUEL: TRIDENT GT', biome: 'riviera', isBoss: true, bossName: 'TRIDENT GT', bossColor: 0x1d4ed8, bossAccent: 0xfacc15, baseLaps: 3, trackVariant: 4, aiSkillBase: 1.04 },
-  { id: 13, name: 'Hyperion Grid', subtitle: 'Cyber Apex Semi-Final', biome: 'cyber', isBoss: false, baseLaps: 3, trackVariant: 5, aiSkillBase: 0.97 },
-  { id: 14, name: 'Championship Finale', subtitle: 'FINAL BOSS: EMPEROR GT', biome: 'cyber', isBoss: true, bossName: 'EMPEROR GT', bossColor: 0x090d16, bossAccent: 0xfacc15, baseLaps: 3, trackVariant: 6, aiSkillBase: 1.07 },
+const BIOME_ROTATION: Array<{
+  biome: BiomeId;
+  gpNames: string[];
+  bossNames: Array<{ name: string; color: number; accent: number }>;
+}> = [
+  {
+    biome: 'valley',
+    gpNames: ['Sunset Circuit', 'Pinewood Sprint', 'Emerald Ridge'],
+    bossNames: [
+      { name: 'VIPER-X', color: 0x111827, accent: 0x22c55e },
+      { name: 'BLOODFANG', color: 0x450a0a, accent: 0xef4444 },
+    ],
+  },
+  {
+    biome: 'canyon',
+    gpNames: ['Red Rock Sprint', 'Canyon Blaster', 'Scorpion Loop'],
+    bossNames: [
+      { name: 'SANDSTORM', color: 0xd97706, accent: 0xfef08a },
+      { name: 'DUNE REAPER', color: 0x7c2d12, accent: 0xf97316 },
+    ],
+  },
+  {
+    biome: 'glacier',
+    gpNames: ['Frostbite Pass', 'Glacier Apex', 'Iceberg Drift'],
+    bossNames: [
+      { name: 'FROSTBITE', color: 0x0284c7, accent: 0xe0f2fe },
+      { name: 'SUBZERO', color: 0x0f172a, accent: 0x38bdf8 },
+    ],
+  },
+  {
+    biome: 'tokyo',
+    gpNames: ['Shibuya Drift', 'Neon Expressway', 'Midnight Blitz'],
+    bossNames: [
+      { name: 'NEON SHOGUN', color: 0xbe185d, accent: 0x22d3ee },
+      { name: 'SHADOW RONIN', color: 0x3b0764, accent: 0xf43f5e },
+    ],
+  },
+  {
+    biome: 'volcano',
+    gpNames: ['Obsidian Loop', 'Caldera Rush', 'Lava Ridge'],
+    bossNames: [
+      { name: 'MAGMA LORD', color: 0x991b1b, accent: 0xf97316 },
+      { name: 'HELLHOUND', color: 0x450a0a, accent: 0xfacc15 },
+    ],
+  },
+  {
+    biome: 'riviera',
+    gpNames: ['Azure Coastline', 'Harbor Dash', 'Riviera Crown'],
+    bossNames: [
+      { name: 'TRIDENT GT', color: 0x1d4ed8, accent: 0xfacc15 },
+      { name: 'SIREN FURY', color: 0x0369a1, accent: 0x22d3ee },
+    ],
+  },
+  {
+    biome: 'cyber',
+    gpNames: ['Hyperion Grid', 'Quantum Circuit', 'Apex Singularity'],
+    bossNames: [
+      { name: 'PHANTOM-Z', color: 0x312e81, accent: 0xa855f7 },
+      { name: 'EMPEROR DRACULA', color: 0x090d16, accent: 0xfacc15 },
+      { name: 'OMEGA VAMPIRE', color: 0x450a0a, accent: 0xff0033 },
+    ],
+  },
 ];
+
+export const STAGES: StageConfig[] = Array.from({ length: 30 }, (_, idx) => {
+  const id = idx + 1;
+  const isBoss = id % 2 === 0;
+  const biomeBlock = BIOME_ROTATION[Math.floor(idx / 4) % BIOME_ROTATION.length];
+  const biome = biomeBlock.biome;
+  const bossIdx = Math.floor((id - 2) / 2) % biomeBlock.bossNames.length;
+  const bossInfo = biomeBlock.bossNames[bossIdx];
+  const gpName = biomeBlock.gpNames[idx % biomeBlock.gpNames.length];
+
+  return {
+    id,
+    name: isBoss ? `${bossInfo.name} Duel` : gpName,
+    subtitle: isBoss ? `DRACULA BOSS: ${bossInfo.name}` : `${BIOMES[biome].name} GP`,
+    biome,
+    isBoss,
+    bossName: isBoss ? bossInfo.name : undefined,
+    bossColor: isBoss ? bossInfo.color : undefined,
+    bossAccent: isBoss ? bossInfo.accent : undefined,
+    baseLaps: id >= 20 ? 3 : 2,
+    trackVariant: idx % 7,
+    aiSkillBase: 0.85 + id * 0.011,
+  };
+});
