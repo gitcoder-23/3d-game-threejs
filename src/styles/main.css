@@ -490,6 +490,19 @@ kbd {
   color: var(--accent-cyan);
 }
 
+.developer-credit {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.developer-credit span {
+  color: #facc15;
+  font-weight: 800;
+}
+
 .game-subtitle {
   font-size: 0.85rem;
   line-height: 1.45;
